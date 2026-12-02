@@ -37,8 +37,8 @@ class EmbedManagerLayoutTest {
 
     @Test
     void reserveForViewport_calculatesCorrectly() {
-        assertEquals(5, EmbedManager.reserveForViewport(10, 0, 6, 0));
-        assertEquals(1, EmbedManager.reserveForViewport(10, 3, 6, 1));
+        assertEquals(3, EmbedManager.reserveForViewport(10, 0, 6, 0));
+        assertEquals(0, EmbedManager.reserveForViewport(10, 3, 6, 1));
         assertEquals(0, EmbedManager.reserveForViewport(10, 5, 6, 0));
         assertEquals(0, EmbedManager.reserveForViewport(10, 6, 6, 0));
     }
@@ -225,6 +225,23 @@ class EmbedManagerLayoutTest {
         String manager = Files.readString(Path.of("src/main/java/com/discordify/chat/EmbedManager.java"));
         assertTrue(reserveClampWired(manager));
         assertFalse(reserveClampWired(manager.replace("reserveForViewport(", "")));
+    }
+
+    // ponytail: source guard — zero reserve must short-circuit before a Draw is created,
+    // so the URL stays visible and no row is consumed.
+    static boolean zeroReserveGuardWired(String managerSource) {
+        int loop = managerSource.indexOf("for (Pending p : pendings)");
+        if (loop < 0) return false;
+        int guard = managerSource.indexOf("if (p.reserve() == 0) continue;", loop);
+        int add = managerSource.indexOf("pendingDraws.add(", loop);
+        return guard >= 0 && add >= 0 && guard < add;
+    }
+
+    @Test
+    void zeroReserveDrawsNothing() throws IOException {
+        String manager = Files.readString(Path.of("src/main/java/com/discordify/chat/EmbedManager.java"));
+        assertTrue(zeroReserveGuardWired(manager));
+        assertFalse(zeroReserveGuardWired(manager.replace("if (p.reserve() == 0) continue;", "")));
     }
 
     static boolean chatLineReserveWired(String lineSource) {

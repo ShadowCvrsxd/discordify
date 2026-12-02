@@ -76,6 +76,8 @@ class EmbedManagerAsyncDecodeTest {
         int onMessageEnd = src.indexOf("public void queueHide", onMessage);
         int decode = src.indexOf("private void ensureDecoding");
         int decodeEnd = src.indexOf("public void prepare", decode);
+        int prepare = src.indexOf("public void prepare(");
+        int prepareEnd = src.indexOf("public void draw(", prepare);
 
         // bytes resolving is not enough for non-PAGE media: onMessage may only hide the klipy PAGE
         int resolved = src.indexOf("resolved != null && resolved.bytes() != null", onMessage);
@@ -84,10 +86,21 @@ class EmbedManagerAsyncDecodeTest {
         assertTrue(pageGuard >= 0 && earlyHide > pageGuard && earlyHide < onMessageEnd,
                 "onMessage must only queue the klipy PAGE hide");
 
-        // exactly one media hide, after GifPlayer creation, keyed on the original URL
-        assertEquals(1, queueHideCount(src, decode, decodeEnd));
-        assertTrue(decodeSuccessHideIndex(src) >= 0,
-                "GIF/IMAGE hide must be queued after decode success with its originalUrl");
+        // ZERO queueHide calls inside ensureDecoding
+        assertEquals(0, queueHideCount(src, decode, decodeEnd),
+                "ensureDecoding must not call queueHide; hide moves to prepare() at Draw creation");
+
+        // exactly ONE queueHide call in prepare(), after Draw creation, with originalUrl and idempotent flag
+        int hideInPrepare = queueHideCount(src, prepare, prepareEnd);
+        assertEquals(1, hideInPrepare, "prepare must call queueHide exactly once at Draw site");
+
+        // verify the hide is guarded by an idempotent per-embed flag and passes originalUrl
+        int hideIdx = src.indexOf("queueHide(", prepare);
+        int callEnd = src.indexOf(");", hideIdx);
+        String hideCall = src.substring(hideIdx, callEnd + 2);
+        assertTrue(hideCall.contains("originalUrl"), "queueHide must pass originalUrl");
+        assertTrue(src.contains("hideQueued") || src.contains("hideEmitted") || src.contains("hideFlag"),
+                "idempotent per-embed hide flag required");
     }
 
     @Test
@@ -99,14 +112,28 @@ class EmbedManagerAsyncDecodeTest {
         int player = src.indexOf("new GifPlayer(", decode);
         int exceptionally = src.indexOf(".exceptionally(", src.indexOf("public void onMessage"));
         int exceptionallyEnd = src.indexOf("public void queueHide", exceptionally);
+        int prepare = src.indexOf("public void prepare(");
+        int prepareEnd = src.indexOf("public void draw(", prepare);
 
         // download failure and decode failure emit no hide at all
         assertEquals(0, queueHideCount(src, exceptionally, exceptionallyEnd));
         assertTrue(failure >= 0 && player > failure);
         assertEquals(0, queueHideCount(src, failure, player));
 
-        // the hide still exists on the success continuation, so the URL stays visible only on failure
-        assertEquals(1, queueHideCount(src, decode, decodeEnd));
-        assertTrue(decodeSuccessHideIndex(src) >= 0);
+        // ZERO queueHide calls inside ensureDecoding (failure or success)
+        assertEquals(0, queueHideCount(src, decode, decodeEnd),
+                "ensureDecoding must not call queueHide; hide only at Draw site in prepare()");
+
+        // exactly ONE queueHide in prepare() at Draw creation, guarded by idempotent flag
+        int hideInPrepare = queueHideCount(src, prepare, prepareEnd);
+        assertEquals(1, hideInPrepare, "prepare must call queueHide exactly once at Draw site");
+
+        // verify the hide passes originalUrl and is guarded by idempotent flag
+        int hideIdx = src.indexOf("queueHide(", prepare);
+        int callEnd = src.indexOf(");", hideIdx);
+        String hideCall = src.substring(hideIdx, callEnd + 2);
+        assertTrue(hideCall.contains("originalUrl"), "queueHide must pass originalUrl");
+        assertTrue(src.contains("hideQueued") || src.contains("hideEmitted") || src.contains("hideFlag"),
+                "idempotent per-embed hide flag required");
     }
 }

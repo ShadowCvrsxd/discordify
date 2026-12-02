@@ -3,11 +3,14 @@ package com.discordify.gif;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
@@ -199,5 +202,62 @@ class GifDecoderTest {
         IIOMetadataNode created = new IIOMetadataNode(tag);
         root.appendChild(created);
         return created;
+    }
+
+    // Source guard: DhyanGifDecoder.java must NOT contain a field `int[] prevPx`
+    @Test
+    void noPrevPxBuffer() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/com/discordify/gif/DhyanGifDecoder.java"));
+        assertFalse(source.contains("int[] prevPx"), "FAIL TODAY: source still has `int[] prevPx` at ~371 — freeze-mitigation requires its removal");
+    }
+
+    // Source guard: exactly one `new CodeTable()` in DhyanGifDecoder.java
+    // Plus multi-frame test with different palettes
+    @Test
+    void codeTableReusedPerImage() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/com/discordify/gif/DhyanGifDecoder.java"));
+        int count = 0;
+        int idx = source.indexOf("new CodeTable()");
+        while (idx >= 0) {
+            count++;
+            idx = source.indexOf("new CodeTable()", idx + 1);
+        }
+        assertEquals(1, count, "FAIL TODAY: expected exactly one `new CodeTable()` allocation per decode; found " + count);
+
+        // Multi-frame test: two frames with different palettes
+        BufferedImage frame1 = new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage frame2 = new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 4; x++) {
+                frame1.setRGB(x, y, 0xFFFF0000); // RED
+                frame2.setRGB(x, y, 0xFF00FF00); // GREEN
+            }
+        }
+        byte[] gif = writeGif(
+                List.of(frame1, frame2),
+                new int[]{10, 10},
+                new int[]{0, 0},
+                new int[]{0, 0},
+                4, 4,
+                new String[]{"doNotDispose", "doNotDispose"});
+        List<GifDecoder.Frame> frames = GifDecoder.decode(gif);
+        assertEquals(2, frames.size());
+        // Frame 0 should be RED
+        assertEquals(0xFFFF0000, frames.get(0).image().getRGB(1, 1), "FAIL TODAY: frame 0 palette not preserved");
+        // Frame 1 should be GREEN (not RED from reused CodeTable)
+        assertEquals(0xFF00FF00, frames.get(1).image().getRGB(1, 1), "FAIL TODAY: frame 1 shows wrong palette (CodeTable reuse bug)");
+    }
+
+    // Source guard: any `beforePx` allocation must occur BEFORE the `g.drawImage` call (~line 358)
+    @Test
+    void beforePxSnapshotPrecedesDraw() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/com/discordify/gif/DhyanGifDecoder.java"));
+        int drawIdx = source.indexOf("g.drawImage(frame");
+        int beforePxIdx = source.indexOf("int[] beforePx = new int");
+        assertTrue(drawIdx >= 0, "g.drawImage not found");
+        assertTrue(beforePxIdx >= 0, "beforePx allocation not found");
+        assertTrue(beforePxIdx < drawIdx,
+                "FAIL TODAY: `beforePx` allocation at " + beforePxIdx + " occurs AFTER `g.drawImage` at " + drawIdx
+                + " — must snapshot BEFORE draw for disposal=3 correctness");
     }
 }

@@ -270,6 +270,18 @@ class ResourceDownloaderTest {
                 "LOGGER.debug(\"Discordify: no klipy media URL for {}\"")));
     }
 
+    // ponytail: source guard — exchange() must send a versionless User-Agent
+    @Test
+    void exchangeSetsVersionlessUserAgent() throws IOException {
+        String src = Files.readString(SOURCE);
+        int exchangeStart = src.indexOf("private SafeResponse exchange(");
+        assertTrue(exchangeStart >= 0, "exchange() method not found");
+        int methodEnd = src.indexOf("}", exchangeStart);
+        String exchangeBody = src.substring(exchangeStart, methodEnd);
+        assertTrue(exchangeBody.contains(".header(\"User-Agent\", \"Discordify (+https://github.com/ShadowCvrsxd/discordify)\")"),
+                "exchange() Request.Builder must include versionless User-Agent header");
+    }
+
     @Test
     void shouldResolve_rejectsGenericPageAllowsKlipyAndMedia() {
         String generic = "https://modrinth.com/plugin/placeholderapi";
