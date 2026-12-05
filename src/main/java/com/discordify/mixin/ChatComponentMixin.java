@@ -62,9 +62,8 @@ public abstract class ChatComponentMixin {
     @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
             at = @At("HEAD"), argsOnly = true)
     private Component stripResources(Component message) {
-        Component originalMessage = message;
-        // 1. SYNC: Quick PAGE URL stripping for immediate chat display
-        List<ResourceMatch> matches = ResourceDetector.findResources(message);
+        // 1. SYNC: Fast URL extraction (regex + extension) for immediate pendingMatches
+        List<ResourceMatch> matches = ResourceDetector.findResourceUrls(message);
         if (!matches.isEmpty()) {
             String full = message.getString();
             List<ResourceMatch> pageMatches = matches.stream()
@@ -76,8 +75,8 @@ public abstract class ChatComponentMixin {
             }
         }
 
-        // 2. ASYNC: Heavy detection for GIF embedding (findResources + inspect + klipySlug)
-        Minecraft.getInstance().execute(() -> detectAndQueue(originalMessage));
+        // 2. ASYNC: Heavy inspection (HTTP HEAD, klipySlug) for accurate kinds
+        Minecraft.getInstance().execute(() -> detectAndQueue(message));
 
         return message;
     }

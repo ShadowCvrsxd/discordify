@@ -47,6 +47,74 @@ public final class ResourceDetector {
         return found;
     }
 
+    // ponytail: fast sync extraction — regex + extension sniff ONLY, no HTTP.
+    // Used for immediate pendingMatches population; heavy inspect/klipySlug runs async.
+    public static List<ResourceMatch> findResourceUrls(Component message) {
+        List<ResourceMatch> found = new ArrayList<>();
+        if (message == null) return found;
+        Matcher matcher = LINK.matcher(message.getString());
+        int links = 0;
+        while (matcher.find() && links < MAX_LINKS) {
+            links++;
+            String url = TRAILING_PUNCTUATION.matcher(matcher.group()).replaceAll("");
+            classifyByExtension(url).ifPresent(found::add);
+        }
+        return found;
+    }
+
+    private static Optional<ResourceMatch> classifyByExtension(String url) {
+        if (!url.startsWith("https://")) return Optional.empty();
+        String rest = url.substring("https://".length());
+        int authorityEnd = rest.length();
+        for (char delimiter : new char[]{'/', '?', '#'}) {
+            int index = rest.indexOf(delimiter);
+            if (index >= 0 && index < authorityEnd) authorityEnd = index;
+        }
+        String authority = rest.substring(0, authorityEnd);
+        if (authority.isEmpty() || authority.contains("@")) return Optional.empty();
+        String host = authority;
+        int colon = authority.indexOf(':');
+        if (colon >= 0) {
+            String port = authority.substring(colon + 1);
+            if (!port.isEmpty() && !port.equals("443")) return Optional.empty();
+            host = authority.substring(0, colon);
+        }
+        if (host.isEmpty() || host.charAt(0) == '[') return Optional.empty();
+        host = host.toLowerCase(Locale.ROOT);
+
+        // Tenor/Giphy patterns (no HTTP, just URL structure)
+        if (host.endsWith("tenor.com")) {
+            Matcher tenor = TENOR.matcher(url);
+            if (tenor.find()) {
+                return match(ResourceKind.GIF, "https://media.tenor.com/" + tenor.group(1) + "/max.gif", url);
+            }
+        }
+        if (host.equals("giphy.com") || host.equals("www.giphy.com")) {
+            Matcher id = GIPHY_TRAILING_ID.matcher(lastSegment(rest.substring(authorityEnd)));
+            if (id.find()) {
+                return match(ResourceKind.GIF, "https://media.giphy.com/media/" + id.group(1) + "/giphy.gif", url);
+            }
+        }
+
+        // Extension sniff
+        String path = rest.substring(authorityEnd);
+        int query = path.indexOf('?');
+        if (query >= 0) path = path.substring(0, query);
+        int fragment = path.indexOf('#');
+        if (fragment >= 0) path = path.substring(0, fragment);
+
+        String lower = path.toLowerCase(Locale.ROOT);
+        for (String skip : SKIP_EXTENSIONS) {
+            if (lower.endsWith(skip)) return Optional.empty();
+        }
+        if (lower.endsWith(".gif")) return match(ResourceKind.GIF, url, url);
+        if (lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+                || lower.endsWith(".webp")) return match(ResourceKind.IMAGE, url, url);
+        // PAGE for extension-less (klipy, etc.) — actual kind resolved async
+        if (!lastSegment(path).contains(".")) return match(ResourceKind.PAGE, url, url);
+        return Optional.empty();
+    }
+
     public static Optional<String> findGifUrl(Component message) {
         return findResources(message).stream()
                 .filter(match -> match.kind() == ResourceKind.GIF)
