@@ -5,8 +5,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
@@ -26,6 +28,8 @@ public final class ResourceDetector {
     // ponytail: these never render as an inline image in Minecraft chat - leave them as plain text.
     private static final Set<String> SKIP_EXTENSIONS = Set.of(
             ".mp4", ".webm", ".mov", ".pdf", ".zip", ".exe", ".avif");
+    // ponytail: memoization cache for klipySlug — avoids repeated URI parsing + regex on same URL
+    private static final Map<String, String> KLIPY_SLUG_CACHE = new ConcurrentHashMap<>();
 
     private ResourceDetector() {
     }
@@ -274,21 +278,23 @@ public final class ResourceDetector {
     // ponytail: pure slug extraction so JUnit can cover share pages without a network call.
     public static String klipySlug(String url) {
         if (url == null) return null;
-        try {
-            URI uri = URI.create(url);
-            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getUserInfo() != null) return null;
-            String host = uri.getHost();
-            if (host == null) return null;
-            host = host.toLowerCase(Locale.ROOT);
-            if (!host.equals("klipy.com") && !host.equals("www.klipy.com")) return null;
-            if (uri.getPort() != -1 && uri.getPort() != 443) return null;
-            String path = uri.getPath();
-            if (path == null) return null;
-            Matcher matcher = KLIPY_PATH.matcher(path);
-            return matcher.matches() ? matcher.group(1) : null;
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
+        return KLIPY_SLUG_CACHE.computeIfAbsent(url, u -> {
+            try {
+                URI uri = URI.create(u);
+                if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getUserInfo() != null) return null;
+                String host = uri.getHost();
+                if (host == null) return null;
+                host = host.toLowerCase(Locale.ROOT);
+                if (!host.equals("klipy.com") && !host.equals("www.klipy.com")) return null;
+                if (uri.getPort() != -1 && uri.getPort() != 443) return null;
+                String path = uri.getPath();
+                if (path == null) return null;
+                Matcher matcher = KLIPY_PATH.matcher(path);
+                return matcher.matches() ? matcher.group(1) : null;
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        });
     }
 
     private static Optional<ResourceMatch> match(ResourceKind kind, String mediaUrl, String originalUrl) {

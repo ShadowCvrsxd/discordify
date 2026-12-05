@@ -29,7 +29,7 @@ class ChatComponentMixinGuardTest {
 
     // ponytail: pure guard — a real GuiMessage needs Minecraft bootstrap, so assert the wiring textually.
     static boolean guard(String src) {
-        return src.contains("ResourceDetector.hideUrl(m.content(), request.originalUrl())")
+        return src.contains("ResourceDetector.hideUrl(m.content(), pair.getValue())")
                 && src.contains("new GuiMessage(m.addedTime(), stripped, m.signature(), m.tag())");
     }
 

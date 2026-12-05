@@ -4,8 +4,10 @@ import com.discordify.chat.EmbedManager;
 import com.discordify.chat.ResourceDetector;
 import com.discordify.chat.ResourceKind;
 import com.discordify.chat.ResourceMatch;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.AbstractMap.SimpleImmutableEntry;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -60,8 +62,29 @@ public abstract class ChatComponentMixin {
     @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
             at = @At("HEAD"), argsOnly = true)
     private Component stripResources(Component message) {
+        Component originalMessage = message;
+        // 1. SYNC: Quick PAGE URL stripping for immediate chat display
         List<ResourceMatch> matches = ResourceDetector.findResources(message);
-        if (matches.isEmpty()) return message;
+        if (!matches.isEmpty()) {
+            String full = message.getString();
+            List<ResourceMatch> pageMatches = matches.stream()
+                    .filter(m -> m.kind() == ResourceKind.PAGE)
+                    .toList();
+            List<int[]> ranges = ResourceDetector.stripRanges(pageMatches, full);
+            if (!ranges.isEmpty()) {
+                message = ResourceDetector.stripStyled(message, ranges);
+            }
+        }
+
+        // 2. ASYNC: Heavy detection for GIF embedding (findResources + inspect + klipySlug)
+        Minecraft.getInstance().execute(() -> detectAndQueue(originalMessage));
+
+        return message;
+    }
+
+    private void detectAndQueue(Component message) {
+        List<ResourceMatch> matches = ResourceDetector.findResources(message);
+        if (matches.isEmpty()) return;
         String full = message.getString();
         // ponytail: only PAGE matches feed the immediate strip; media URLs must survive into
         // pendingMatches until their GIF renders (EmbedManager then queues the hide).
@@ -72,7 +95,7 @@ public abstract class ChatComponentMixin {
         // ponytail: addMessage(Component) delegates to the signed overload, so this runs twice.
         // Pass two must not overwrite pass one's richer GIF+PAGE list with a PAGE-only list, but a
         // PAGE-only message still needs its list forwarded so the downloader can resolve share links.
-        if (EmbedManager.shouldKeepPending(ranges.isEmpty(), pendingMatches != null)) return message;
+        if (EmbedManager.shouldKeepPending(ranges.isEmpty(), pendingMatches != null)) return;
         int firstStart = full.indexOf(matches.get(0).originalUrl());
         String firstToken = matches.get(0).originalUrl();
 
@@ -84,9 +107,6 @@ public abstract class ChatComponentMixin {
         pendingMatches = matches;
         pendingPrefix = full.substring(0, firstStart);
         pendingUrlWidth = font == null ? 0 : font.width(Component.literal(firstToken));
-
-        if (ranges.isEmpty()) return message;
-        return ResourceDetector.stripStyled(message, ranges);
     }
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;)V", at = @At("RETURN"))
@@ -130,32 +150,42 @@ public abstract class ChatComponentMixin {
     }
 
     private void drainHideRequests() {
-        boolean replaced = false;
-        for (EmbedManager.HideRequest request : EmbedManager.INSTANCE.drainHides()) {
-            int matches = 0;
-            ListIterator<GuiMessage> it = this.allMessages.listIterator();
-            while (it.hasNext()) {
-                GuiMessage m = it.next();
-                if (m.addedTime() == request.addedTime()
-                        && m.content().getString().contains(request.originalUrl())) matches++;
-            }
-            if (!EmbedManager.shouldReplaceHideMatch(matches)) {
-                if (matches > 1) LOGGER.debug("Discordify: ambiguous klipy hide for tick {}", request.addedTime());
-                continue;
-            }
-            it = this.allMessages.listIterator();
-            while (it.hasNext()) {
-                GuiMessage m = it.next();
-                if (m.addedTime() == request.addedTime()
-                        && m.content().getString().contains(request.originalUrl())) {
-                    Component stripped = ResourceDetector.hideUrl(m.content(), request.originalUrl());
-                    it.set(new GuiMessage(m.addedTime(), stripped, m.signature(), m.tag()));
-                    replaced = true;
-                    break;
+        List<EmbedManager.HideRequest> requests = EmbedManager.INSTANCE.drainHides();
+        if (requests.isEmpty()) return;
+
+        Minecraft.getInstance().execute(() -> {
+            List<SimpleImmutableEntry<Integer, String>> toHide = new ArrayList<>();
+            for (EmbedManager.HideRequest request : requests) {
+                int matches = 0;
+                for (GuiMessage m : this.allMessages) {
+                    if (m.addedTime() == request.addedTime()
+                            && m.content().getString().contains(request.originalUrl())) matches++;
                 }
+                if (!EmbedManager.shouldReplaceHideMatch(matches)) {
+                    if (matches > 1) LOGGER.debug("Discordify: ambiguous klipy hide for tick {}", request.addedTime());
+                    continue;
+                }
+                toHide.add(new SimpleImmutableEntry<>(request.addedTime(), request.originalUrl()));
             }
-        }
-        if (replaced) this.refreshTrimmedMessages();
+
+            if (!toHide.isEmpty()) {
+                boolean replaced = false;
+                for (SimpleImmutableEntry<Integer, String> pair : toHide) {
+                    ListIterator<GuiMessage> it = this.allMessages.listIterator();
+                    while (it.hasNext()) {
+                        GuiMessage m = it.next();
+                        if (m.addedTime() == pair.getKey()
+                                && m.content().getString().contains(pair.getValue())) {
+                            Component stripped = ResourceDetector.hideUrl(m.content(), pair.getValue());
+                            it.set(new GuiMessage(m.addedTime(), stripped, m.signature(), m.tag()));
+                            replaced = true;
+                            break;
+                        }
+                    }
+                }
+                if (replaced) this.refreshTrimmedMessages();
+            }
+        });
     }
 
     @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIIZZ)V", at = @At("HEAD"))
