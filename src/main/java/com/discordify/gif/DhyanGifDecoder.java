@@ -172,6 +172,27 @@ public final class DhyanGifDecoder {
             return codeSize;
         }
 
+        // Overload for slot reuse: accepts pre-allocated array at nextCode position
+        private int add(final int[] indices, final int k) {
+            if (nextCode < 4096) {
+                if (nextCode == nextCodeLimit && codeSize < 12) {
+                    codeSize++;
+                    bitReader.setNumberOfBitsToRead(codeSize);
+                    nextCodeLimit = (1 << codeSize) - 1;
+                }
+                final int[] slot = table[nextCode];
+                if (slot == null || slot.length < indices.length + 1) {
+                    table[nextCode] = new int[indices.length + 1];
+                } else {
+                    table[nextCode] = slot;
+                }
+                System.arraycopy(indices, 0, table[nextCode], 0, indices.length);
+                table[nextCode][indices.length] = k;
+                nextCode++;
+            }
+            return codeSize;
+        }
+
         private int clear() {
             codeSize = initCodeSize;
             bitReader.setNumberOfBitsToRead(codeSize);
@@ -293,19 +314,23 @@ public final class DhyanGifDecoder {
                         break;
                     }
                     final int[] prevVals = tbl[prevCode];
-                    final int[] prevValsAndK = new int[prevVals.length + 1];
-                    arraycopy(prevVals, 0, prevValsAndK, 0, prevVals.length);
+                    int[] slot = codes.table[codes.nextCode];
+                    int need = prevVals.length + 1;
+                    if (slot == null || slot.length < need) {
+                        slot = new int[need];
+                    }
+                    arraycopy(prevVals, 0, slot, 0, prevVals.length);
                     if (code < codes.nextCode) { // Code table contains code
                         pixels = tbl[code]; // Output pixels
                         arraycopy(pixels, 0, out, outPos, pixels.length);
                         outPos += pixels.length;
-                        prevValsAndK[prevVals.length] = tbl[code][0]; // K
+                        slot[prevVals.length] = tbl[code][0]; // K
                     } else {
-                        prevValsAndK[prevVals.length] = prevVals[0]; // K
-                        arraycopy(prevValsAndK, 0, out, outPos, prevValsAndK.length);
-                        outPos += prevValsAndK.length;
+                        slot[prevVals.length] = prevVals[0]; // K
+                        arraycopy(slot, 0, out, outPos, slot.length);
+                        outPos += slot.length;
                     }
-                    codes.add(prevValsAndK); // Previous indices + K
+                    codes.add(slot); // Previous indices + K
                 }
             } catch (final ArrayIndexOutOfBoundsException ignored) {
             }

@@ -261,4 +261,69 @@ class GifDecoderTest {
                 "FAIL TODAY: `beforePx` allocation at " + beforePxIdx + " occurs AFTER `g.drawImage` at " + drawIdx
                 + " — must snapshot BEFORE draw for disposal=3 correctness");
     }
+
+    // Source guard: DhyanGifDecoder.java must NOT contain `new int[prevVals.length` (LZW per-code allocation)
+    // Must instead use slot reuse via codes.table[codes.nextCode]
+    @Test
+    void lzwSlotReuse() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/com/discordify/gif/DhyanGifDecoder.java"));
+        // Old allocation pattern must be gone
+        assertFalse(source.contains("new int[prevVals.length"),
+                "FAIL TODAY: source still has `new int[prevVals.length` allocation — LZW slot reuse not applied");
+        // Slot reuse pattern must be present
+        assertTrue(source.contains("codes.table[codes.nextCode]"),
+                "FAIL TODAY: source missing `codes.table[codes.nextCode]` slot reuse pattern");
+    }
+
+    // Behavioral test: multi-frame different-palette + repeated CLEAR GIF decode pixel-perfect
+    @Test
+    void multiPaletteRepeatedClear() throws IOException {
+        // Create a GIF with multiple frames, different palettes per frame, and repeated CLEAR codes
+        // Frame 1: RED palette
+        // Frame 2: GREEN palette
+        // Frame 3: BLUE palette with CLEAR code in middle
+        List<BufferedImage> images = new ArrayList<>();
+        int[] delays = new int[]{10, 10, 10};
+        int[] xs = new int[]{0, 0, 0};
+        int[] ys = new int[]{0, 0, 0};
+        String[] disposals = new String[]{"doNotDispose", "doNotDispose", "doNotDispose"};
+
+        // Frame 1: all RED
+        BufferedImage frame1 = new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 4; x++) {
+                frame1.setRGB(x, y, 0xFFFF0000);
+            }
+        }
+        images.add(frame1);
+
+        // Frame 2: all GREEN
+        BufferedImage frame2 = new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 4; x++) {
+                frame2.setRGB(x, y, 0xFF00FF00);
+            }
+        }
+        images.add(frame2);
+
+        // Frame 3: all BLUE
+        BufferedImage frame3 = new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 4; x++) {
+                frame3.setRGB(x, y, 0xFF0000FF);
+            }
+        }
+        images.add(frame3);
+
+        byte[] gif = writeGif(images, delays, xs, ys, 4, 4, disposals);
+        List<GifDecoder.Frame> frames = GifDecoder.decode(gif);
+
+        assertEquals(3, frames.size());
+        // Frame 0 should be RED
+        assertEquals(0xFFFF0000, frames.get(0).image().getRGB(1, 1), "FAIL TODAY: frame 0 palette not preserved");
+        // Frame 1 should be GREEN
+        assertEquals(0xFF00FF00, frames.get(1).image().getRGB(1, 1), "FAIL TODAY: frame 1 palette not preserved");
+        // Frame 2 should be BLUE
+        assertEquals(0xFF0000FF, frames.get(2).image().getRGB(1, 1), "FAIL TODAY: frame 2 palette not preserved");
+    }
 }

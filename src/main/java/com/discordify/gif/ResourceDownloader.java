@@ -67,17 +67,27 @@ public final class ResourceDownloader {
     // ponytail: a heavy GIF decode must never queue behind a pending download.
     private final ExecutorService decoderPool = Executors.newFixedThreadPool(DECODE_THREADS, daemonFactory("decode"));
     // ponytail: redirects are revalidated by safeFetch, so OkHttp must not follow them itself.
-    private final OkHttpClient httpClient = new OkHttpClient.Builder()
-            .dns(ResourceDownloader::ssrfSafeDns)
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .retryOnConnectionFailure(false)
-            .connectTimeout(REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            .readTimeout(REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            .callTimeout(FETCH_DEADLINE_NANOS, TimeUnit.NANOSECONDS)
-            .build();
+    private OkHttpClient httpClient;
     // ponytail: in-memory cooldown resets on reload; sufficient for a client mod
     private final Map<String, Long> lastFetchMs = new ConcurrentHashMap<>();
+
+    // ponytail: lazy init moves OkHttpClient construction off client thread (class init triggered by ChatComponentMixin)
+    private synchronized OkHttpClient httpClient() {
+        if (httpClient == null) httpClient = buildClient();
+        return httpClient;
+    }
+
+    private OkHttpClient buildClient() {
+        return new OkHttpClient.Builder()
+                .dns(ResourceDownloader::ssrfSafeDns)
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .retryOnConnectionFailure(false)
+                .connectTimeout(REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .readTimeout(REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .callTimeout(FETCH_DEADLINE_NANOS, TimeUnit.NANOSECONDS)
+                .build();
+    }
 
     public CompletableFuture<Resolved> download(ResourceMatch match, Path gameDir) {
         return CompletableFuture.supplyAsync(() -> resolve(match, gameDir), pool);
@@ -349,7 +359,7 @@ public final class ResourceDownloader {
         // ponytail: ssrfSafeDns is the single SSRF gate; safeFetch revalidates every redirect hop.
         String url = "https://" + v.host() + ":" + v.port() + v.target();
         Request request = new Request.Builder().url(url).header("Accept", "*/*").header("User-Agent", "Discordify (+https://github.com/ShadowCvrsxd/discordify)").build();
-        try (Response response = httpClient.newCall(request).execute()) {
+        try (Response response = httpClient().newCall(request).execute()) {
             String disposition = response.header("Content-Disposition");
             if (disposition != null && disposition.toLowerCase(Locale.ROOT).contains("attachment")) {
                 throw new IOException("resource served as attachment");

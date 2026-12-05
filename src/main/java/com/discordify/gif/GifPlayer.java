@@ -31,6 +31,8 @@ public final class GifPlayer implements AutoCloseable {
     private int index;
     private long frameStart;
     private boolean closed = false;
+    // ponytail: defer first texture upload to advance() to move GPU submit off client thread during construction
+    private boolean needsUpload = true;
 
     public GifPlayer(List<GifDecoder.Frame> frames) {
         if (frames == null || frames.isEmpty()) throw new IllegalArgumentException("frames must not be empty");
@@ -44,11 +46,15 @@ public final class GifPlayer implements AutoCloseable {
         this.pixelBuffer = MemoryUtil.memIntBuffer(texture.getPixels().getPointer(), width * height);
         tm.register(id, texture);
         this.frameStart = Util.getMillis();
-        uploadFrame();
+        // first upload deferred to advance()
     }
 
     public void advance(long now) {
         if (closed) return;
+        if (needsUpload) {
+            uploadFrame();
+            needsUpload = false;
+        }
         int delayMs = frames.get(index).delayMs();
         if (!shouldAdvance(now, frameStart, delayMs)) return;
         long steps = frameSteps(now, frameStart, delayMs);
@@ -118,6 +124,7 @@ public final class GifPlayer implements AutoCloseable {
     public void close() {
         if (closed) return;
         closed = true;
+        // texture registered in constructor; release regardless of needsUpload state
         tm.release(id);
     }
 }

@@ -86,4 +86,64 @@ class GifPlayerTest {
         assertEquals(expectedAbgr, actualAbgr,
                 "FAIL TODAY: ARGB 0xFFFF0000 should convert to ABGR 0xFF0000FF via writePixels helper; got 0x" + Integer.toHexString(actualAbgr));
     }
+
+    // ponytail: source guard — constructor no longer calls uploadFrame, advance() uploads once before delay check
+    @Test
+    void constructorNoUploadFrame() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/com/discordify/gif/GifPlayer.java"));
+
+        // Guard 1: constructor does NOT call uploadFrame()
+        int ctorStart = source.indexOf("public GifPlayer(");
+        assertTrue(ctorStart >= 0, "constructor not found");
+        int ctorEnd = findMatchingBrace(source, ctorStart);
+        String ctorBody = source.substring(ctorStart, ctorEnd);
+        assertFalse(ctorBody.contains("uploadFrame()"),
+                "constructor must not call uploadFrame() — first upload deferred to advance()");
+
+        // Guard 2: advance() uploads once before delay check
+        int advanceStart = source.indexOf("public void advance(");
+        assertTrue(advanceStart >= 0, "advance() method not found");
+        int advanceEnd = findMatchingBrace(source, advanceStart);
+        String advanceBody = source.substring(advanceStart, advanceEnd);
+
+        // Must have needsUpload field
+        assertTrue(source.contains("private boolean needsUpload = true;"),
+                "needsUpload field not found");
+
+        // Must have upload check before shouldAdvance check in advance()
+        assertTrue(advanceBody.contains("if (needsUpload)") && advanceBody.contains("uploadFrame()") && advanceBody.contains("needsUpload = false"),
+                "advance() must upload once via needsUpload before delay check");
+
+        // uploadFrame() must still exist (not in constructor)
+        assertTrue(source.contains("private void uploadFrame()"),
+                "uploadFrame() method not found");
+    }
+
+    @Test
+    void closeReleasesTextureWhenNeverDrawn() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/com/discordify/gif/GifPlayer.java"));
+
+        // close() must handle needsUpload state (release texture even if never uploaded)
+        int closeStart = source.indexOf("public void close()");
+        assertTrue(closeStart >= 0, "close() method not found");
+        int closeEnd = findMatchingBrace(source, closeStart);
+        String closeBody = source.substring(closeStart, closeEnd);
+        assertTrue(closeBody.contains("tm.release(id)"),
+                "close() must release texture via tm.release(id)");
+    }
+
+    private static int findMatchingBrace(String src, int start) {
+        int brace = src.indexOf("{", start);
+        if (brace < 0) return -1;
+        int depth = 0;
+        for (int i = brace; i < src.length(); i++) {
+            char c = src.charAt(i);
+            if (c == '{') depth++;
+            else if (c == '}') {
+                depth--;
+                if (depth == 0) return i + 1;
+            }
+        }
+        return -1;
+    }
 }

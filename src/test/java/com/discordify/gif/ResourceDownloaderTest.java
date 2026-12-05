@@ -415,4 +415,61 @@ class ResourceDownloaderTest {
         System.arraycopy(second, 0, out, first.length, second.length);
         return out;
     }
+
+    // ponytail: source guard — lazy OkHttpClient init off client thread
+    @Test
+    void lazyHttpClientInit() throws IOException {
+        String src = Files.readString(SOURCE);
+
+        // Constructor must NOT contain eager OkHttpClient.Builder()...build()
+        int fieldStart = src.indexOf("private OkHttpClient httpClient");
+        assertTrue(fieldStart >= 0, "httpClient field not found");
+        int fieldEnd = src.indexOf(";", fieldStart);
+        String fieldDecl = src.substring(fieldStart, fieldEnd);
+        assertFalse(fieldDecl.contains("new OkHttpClient.Builder"),
+                "httpClient field must not contain eager initialization (should be lazy)");
+
+        // exchange() must use lazy getter httpClient()
+        int exchangeStart = src.indexOf("private SafeResponse exchange(");
+        assertTrue(exchangeStart >= 0, "exchange() method not found");
+        int exchangeEnd = findMatchingBrace(src, exchangeStart);
+        String exchangeBody = src.substring(exchangeStart, exchangeEnd);
+        assertTrue(exchangeBody.contains("httpClient().newCall("),
+                "exchange() must call httpClient().newCall() via lazy getter");
+
+        // Lazy getter must exist with all 7 SSRF builder options
+        assertTrue(src.contains("private synchronized OkHttpClient httpClient()"),
+                "lazy synchronized httpClient() getter not found");
+        assertTrue(src.contains("private OkHttpClient buildClient()") || src.contains("private OkHttpClient buildClient ()"),
+                "buildClient() method not found");
+
+        // All 7 builder options must be present in buildClient()
+        int buildStart = src.indexOf("private OkHttpClient buildClient");
+        assertTrue(buildStart >= 0, "buildClient() method not found");
+        int buildEnd = findMatchingBrace(src, buildStart);
+        String buildBody = src.substring(buildStart, buildEnd);
+        String[] requiredOptions = {
+                "dns", "followRedirects", "followSslRedirects",
+                "retryOnConnectionFailure", "connectTimeout", "readTimeout", "callTimeout"
+        };
+        for (String opt : requiredOptions) {
+            assertTrue(buildBody.contains("." + opt + "(") || buildBody.contains("." + opt + " ("),
+                    "buildClient() missing SSRF builder option: " + opt);
+        }
+    }
+
+    private static int findMatchingBrace(String src, int start) {
+        int brace = src.indexOf("{", start);
+        if (brace < 0) return -1;
+        int depth = 0;
+        for (int i = brace; i < src.length(); i++) {
+            char c = src.charAt(i);
+            if (c == '{') depth++;
+            else if (c == '}') {
+                depth--;
+                if (depth == 0) return i + 1;
+            }
+        }
+        return -1;
+    }
 }
