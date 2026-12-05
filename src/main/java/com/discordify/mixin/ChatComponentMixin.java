@@ -64,6 +64,7 @@ public abstract class ChatComponentMixin {
     private Component stripResources(Component message) {
         // 1. SYNC: Fast URL extraction (regex + extension) for immediate pendingMatches
         List<ResourceMatch> matches = ResourceDetector.findResourceUrls(message);
+        Component stripped = message;
         if (!matches.isEmpty()) {
             String full = message.getString();
             List<ResourceMatch> pageMatches = matches.stream()
@@ -71,14 +72,15 @@ public abstract class ChatComponentMixin {
                     .toList();
             List<int[]> ranges = ResourceDetector.stripRanges(pageMatches, full);
             if (!ranges.isEmpty()) {
-                message = ResourceDetector.stripStyled(message, ranges);
+                stripped = ResourceDetector.stripStyled(message, ranges);
             }
         }
 
         // 2. ASYNC: Heavy inspection (HTTP HEAD, klipySlug) for accurate kinds
-        Minecraft.getInstance().execute(() -> detectAndQueue(message));
+        final Component original = message;
+        Minecraft.getInstance().execute(() -> detectAndQueue(original));
 
-        return message;
+        return stripped;
     }
 
     private void detectAndQueue(Component message) {
