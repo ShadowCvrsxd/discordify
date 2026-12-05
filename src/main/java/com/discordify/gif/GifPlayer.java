@@ -1,6 +1,8 @@
 package com.discordify.gif;
 
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
+import java.awt.image.SinglePixelPackedSampleModel;
 import java.nio.IntBuffer;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -78,14 +80,25 @@ public final class GifPlayer implements AutoCloseable {
         return (current + (int) (steps % frameCount)) % frameCount;
     }
 
-    private void uploadFrame() {
-        // ponytail: reuse one native buffer view; no JNI/pointer wrapper allocation per frame.
-        BufferedImage image = frames.get(index).image();
+    // ponytail: reuse one native buffer view; no JNI/pointer wrapper allocation per frame.
+    static void writePixels(BufferedImage image, IntBuffer pixelBuffer, int width, int height) {
+        int[] px = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+        // ponytail: honour a non-default scanline stride; decoder images always use width.
+        int stride = width;
+        if (image.getRaster().getSampleModel() instanceof SinglePixelPackedSampleModel) {
+            stride = ((SinglePixelPackedSampleModel) image.getRaster().getSampleModel()).getScanlineStride();
+        }
         for (int y = 0; y < height; y++) {
+            int row = y * stride;
             for (int x = 0; x < width; x++) {
-                pixelBuffer.put(y * width + x, ARGB.toABGR(image.getRGB(x, y)));
+                pixelBuffer.put(y * width + x, ARGB.toABGR(px[row + x]));
             }
         }
+    }
+
+    private void uploadFrame() {
+        BufferedImage image = frames.get(index).image();
+        writePixels(image, pixelBuffer, width, height);
         texture.upload();
     }
 

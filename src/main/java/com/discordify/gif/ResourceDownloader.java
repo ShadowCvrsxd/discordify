@@ -348,7 +348,7 @@ public final class ResourceDownloader {
     private SafeResponse exchange(Validated v, int maxBytes, long deadline) throws IOException {
         // ponytail: ssrfSafeDns is the single SSRF gate; safeFetch revalidates every redirect hop.
         String url = "https://" + v.host() + ":" + v.port() + v.target();
-        Request request = new Request.Builder().url(url).header("Accept", "*/*").build();
+        Request request = new Request.Builder().url(url).header("Accept", "*/*").header("User-Agent", "Discordify (+https://github.com/ShadowCvrsxd/discordify)").build();
         try (Response response = httpClient.newCall(request).execute()) {
             String disposition = response.header("Content-Disposition");
             if (disposition != null && disposition.toLowerCase(Locale.ROOT).contains("attachment")) {

@@ -247,6 +247,8 @@ public final class DhyanGifDecoder {
         public int repetitions = 0; // 0: infinite loop, N: number of loops
         private BufferedImage img = null; // Currently, drawn frame
         private final BitReader bits = new BitReader();
+        // ponytail: one table per image, reset by init()/clear() on every frame.
+        private final CodeTable codes = new CodeTable();
         private Graphics2D g;
 
         private GifFrame addFrame(final DecodeLimits limits) throws IOException {
@@ -259,7 +261,6 @@ public final class DhyanGifDecoder {
         }
 
         private int[] decode(final GifFrame fr, final int[] activeColTbl) {
-            final CodeTable codes = new CodeTable();
             codes.init(fr, activeColTbl, bits);
             bits.init(fr.data); // Incoming codes
             final int clearCode = fr.clearCode, endCode = fr.endOfInfoCode;
@@ -367,13 +368,11 @@ public final class DhyanGifDecoder {
             // g.drawRect(fr.x, fr.y, fr.w - 1, fr.h - 1);
             // }
 
-            // Keep a copy of the previous frame's pixels in case we need to restore the frame
-            int[] prevPx = new int[wh];
-            arraycopy(((DataBufferInt) img.getRaster().getDataBuffer()).getData(), 0, prevPx, 0, wh);
-
+            // ponytail: copy raster-to-raster directly; the temp snapshot was redundant.
             // Create another copy so as not to expose internal state to the end user
             fr.img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-            arraycopy(prevPx, 0, ((DataBufferInt) fr.img.getRaster().getDataBuffer()).getData(), 0, wh);
+            arraycopy(((DataBufferInt) img.getRaster().getDataBuffer()).getData(), 0,
+                    ((DataBufferInt) fr.img.getRaster().getDataBuffer()).getData(), 0, wh);
 
             // Handle disposal of current frame
             if (fr.disposalMethod == 2) {

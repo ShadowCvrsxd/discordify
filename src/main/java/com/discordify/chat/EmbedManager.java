@@ -38,6 +38,9 @@ public final class EmbedManager {
     static final int MAX_LINKS_PER_MESSAGE = 5;
     // ponytail: height budget in chat lines; native size is kept whenever it fits under it.
     private static final int MAX_GIF_HEIGHT_LINES = 10;
+    // ponytail: reserve at most linesPerPage - MIN_VISIBLE_LINES rows so chat text stays reachable;
+    // any more and fewer than 3 chat rows remain visible.
+    static final int MIN_VISIBLE_LINES = 3;
     // ponytail: ~0.1s at 20 ticks/s; vanilla stops calling accept for a fully faded line.
     static final int STALE_LINE_TICKS = 2;
     // ponytail: one frame is too short to see on a 60fps client; hide briefly after ESC, then
@@ -47,7 +50,8 @@ public final class EmbedManager {
     private record Draw(GifPlayer player, int addedTime, int x, int y, int w, int h) {}
 
     private record Pending(int addedTime, GifPlayer player, int lineLocalX, int availWScreen, int reserve,
-                           int slot, int lineHeight, int chatBottomLocal, double scale, double guiScale) {}
+                           int slot, int lineHeight, int chatBottomLocal, double scale, double guiScale,
+                           Embed embed) {}
 
     public record HideRequest(int addedTime, String originalUrl) {}
 
@@ -62,6 +66,7 @@ public final class EmbedManager {
         GifPlayer player;
         boolean decodePending;
         boolean decodeFailed;
+        boolean hideQueued;
         long lastDrawnTick = Long.MIN_VALUE;
         int prefixWidth = -1;
 
@@ -193,8 +198,9 @@ public final class EmbedManager {
     }
 
     public static int reserveForViewport(int reserve, int slot, int linesPerPage, int earlierReserved) {
-        int available = linesPerPage - 1 - slot - earlierReserved;
-        // ponytail: < 1 (not < 2) — the committed test defines available==1 as a valid one-row reserve.
+        int available = linesPerPage - MIN_VISIBLE_LINES - slot - earlierReserved;
+        // ponytail: MIN_VISIBLE_LINES keeps at least 3 chat rows reachable; the < 1 clamp still
+        // prevents a negative/zero reserve from consuming a row.
         return available < 1 ? 0 : Math.min(reserve, available);
     }
 
@@ -319,11 +325,6 @@ public final class EmbedManager {
                     try {
                         embed.player = new GifPlayer(frames);
                         embed.lastDrawnTick = frameTick;
-                        // ponytail: klipy PAGE is hidden in onMessage; other media is hidden only once
-                        // its GIF renders, so the URL stays visible throughout decoding.
-                        if (embed.originalKind != ResourceKind.PAGE) {
-                            queueHide(embed.addedTime, embed.originalUrl);
-                        }
                     } catch (RuntimeException e) {
                         embed.decodeFailed = true;
                         LOGGER.debug("Discordify: could not create image player: {}", e.toString());
@@ -423,7 +424,7 @@ public final class EmbedManager {
             int slot = lineIndex - chatScrollbarPos;
             pendingBySlot.computeIfAbsent(slot, key -> new ArrayList<>()).add(
                     new Pending(embed.addedTime, player, lineLocalX, availWScreen, reserve,
-                            slot, lineHeight, chatBottomLocal, scale, guiScale));
+                            slot, lineHeight, chatBottomLocal, scale, guiScale, embed));
         }
         if (pendingBySlot.isEmpty()) return;
 
@@ -440,7 +441,7 @@ public final class EmbedManager {
             for (Pending p : pendingBySlot.get(slot)) {
                 int reserve = reserveForViewport(p.reserve(), slot, linesPerPage, earlierReserved);
                 clamped.add(new Pending(p.addedTime(), p.player(), p.lineLocalX(), p.availWScreen(), reserve,
-                        p.slot(), p.lineHeight(), p.chatBottomLocal(), p.scale(), p.guiScale()));
+                        p.slot(), p.lineHeight(), p.chatBottomLocal(), p.scale(), p.guiScale(), p.embed()));
             }
             int total = 0;
             for (Pending p : clamped) total += p.reserve();
@@ -467,7 +468,13 @@ public final class EmbedManager {
                 int gifX = gifLeftX(p.lineLocalX(), p.scale(), true);
                 int availWGui = Math.max(1, (int) Math.round(p.availWScreen() / p.guiScale()));
                 int gifW = drawWidth(p.player().getFrameWidth(), p.player().getFrameHeight(), gifH, availWGui);
+                if (p.reserve() == 0) continue;
                 pendingDraws.add(new Draw(p.player(), p.addedTime(), gifX, gifY, gifW, gifH));
+                Embed target = p.embed();
+                if (!target.hideQueued && target.originalKind != ResourceKind.PAGE) {
+                    queueHide(target.addedTime, target.originalUrl);
+                    target.hideQueued = true;
+                }
                 before += p.reserve();
             }
         }
