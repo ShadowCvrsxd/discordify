@@ -9,4 +9,36 @@ pluginManagement {
     }
 }
 
+// Read MC version from -Pmc= or gradle.properties
+def mcVersion = hasProperty('mc') ? getProperty('mc') : getProperty('minecraft_version')
+
+// Load the corresponding versions/<mc>.properties file
+def versionPropsFile = file("versions/${mcVersion}.properties")
+if (!versionPropsFile.exists()) {
+    throw new GradleException("Version properties file not found: ${versionPropsFile.absolutePath}")
+}
+def versionProps = new Properties()
+versionPropsFile.withInputStream { versionProps.load(it) }
+
+// Extract properties
+def versionProperties = [
+    'minecraftVersion': versionProps.getProperty('minecraft_version'),
+    'loomPlugin': versionProps.getProperty('loom_plugin'),
+    'loomVersion': versionProps.getProperty('loom_version'),
+    'useMappings': versionProps.getProperty('use_mappings').toBoolean(),
+    'javaRelease': versionProps.getProperty('java_release') as int,
+    'loaderVersion': versionProps.getProperty('loader_version'),
+    'fabricApiVersion': versionProps.getProperty('fabric_api_version'),
+    'minecraftDependency': versionProps.getProperty('minecraft_dependency'),
+    'jarSuffix': versionProps.getProperty('jar_suffix'),
+    'isV26': (mcVersion == '26.3')
+]
+
+// Pass properties to root project before it's evaluated
+rootProject.beforeEvaluate {
+    versionProperties.each { key, value ->
+        ext[key] = value
+    }
+}
+
 rootProject.name = "discordify"

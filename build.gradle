@@ -1,4 +1,8 @@
-apply plugin: "java"
+plugins {
+    id project.loomPlugin version project.loomVersion apply false
+    id "java"
+}
+
 apply plugin: project.loomPlugin
 
 group = "com.discordify"
@@ -79,9 +83,4 @@ tasks.named("jar") {
             "Main-Class": "com.discordify.DiscordifyMod"
         )
     }
-}
-
-// remapJar may not exist in all Loom versions - only configure if present
-tasks.withType(com.mojang.remapjar.RemapJar) {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${project.jarSuffix}")
 }
