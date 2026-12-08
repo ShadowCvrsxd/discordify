@@ -1,12 +1,52 @@
-apply plugin: "java"
-apply plugin: settings.ext.loomPlugin
+buildscript {
+    // Read minecraft_version from -Pmc= or gradle.properties
+    def mcVersion = project.hasProperty('mc') ? project.getProperty('mc') : project.getProperty('minecraft_version')
+
+    // Load the corresponding versions/<mc>.properties file
+    def versionPropsFile = file("versions/${mcVersion}.properties")
+    if (!versionPropsFile.exists()) {
+        throw new GradleException("Version properties file not found: ${versionPropsFile.absolutePath}")
+    }
+    def versionProps = new Properties()
+    versionPropsFile.withInputStream { versionProps.load(it) }
+
+    // Extract properties and set as root project extra properties for later use
+    rootProject.ext.mcVersion = versionProps.getProperty('minecraft_version')
+    rootProject.ext.loomPlugin = versionProps.getProperty('loom_plugin')
+    rootProject.ext.loomVersion = versionProps.getProperty('loom_version')
+    rootProject.ext.useMappings = versionProps.getProperty('use_mappings').toBoolean()
+    rootProject.ext.javaRelease = versionProps.getProperty('java_release') as int
+    rootProject.ext.loaderVersion = versionProps.getProperty('loader_version')
+    rootProject.ext.fabricApiVersion = versionProps.getProperty('fabric_api_version')
+    rootProject.ext.minecraftDependency = versionProps.getProperty('minecraft_dependency')
+    rootProject.ext.jarSuffix = versionProps.getProperty('jar_suffix')
+    rootProject.ext.isV26 = (mcVersion == '26.3')
+    
+    // Resolve Loom plugin
+    repositories {
+        mavenCentral()
+        maven { url "https://maven.fabricmc.net/" }
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath "net.fabricmc:${rootProject.ext.loomPlugin}:${rootProject.ext.loomVersion}"
+    }
+}
+
+plugins {
+    // Only declare the java plugin here
+    id "java"
+}
+
+// Apply the Loom plugin dynamically
+apply plugin: rootProject.ext.loomPlugin
 
 group = "com.discordify"
 version = "0.1.0-alpha.3"
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(settings.ext.javaRelease)
+        languageVersion = JavaLanguageVersion.of(rootProject.ext.javaRelease)
     }
 }
 
@@ -16,16 +56,16 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${settings.ext.minecraftDependency}"
+    minecraft "com.mojang:minecraft:${rootProject.ext.minecraftDependency}"
     
-    if (settings.ext.useMappings) {
+    if (rootProject.ext.useMappings) {
         mappings loom.officialMojangMappings()
     }
 
     // For 26.3: use implementation instead of modImplementation
-    def depConfig = settings.ext.useMappings ? "modImplementation" : "implementation"
-    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${settings.ext.loaderVersion}")
-    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${settings.ext.fabricApiVersion}")
+    def depConfig = rootProject.ext.useMappings ? "modImplementation" : "implementation"
+    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${rootProject.ext.loaderVersion}")
+    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${rootProject.ext.fabricApiVersion}")
 
     // ponytail: OkHttp replaces the hand-rolled TLS/HTTP parser; `include` embeds runtime jars in the mod.
     include(implementation("com.squareup.okhttp3:okhttp:4.12.0"))
@@ -47,7 +87,7 @@ dependencies {
 }
 
 // v26 resource overlay: replaces main resources when building for 26.3
-if (settings.ext.isV26) {
+if (rootProject.ext.isV26) {
     sourceSets {
         main {
             resources {
@@ -71,7 +111,7 @@ tasks.withType(Test) {
 }
 
 tasks.named("jar") {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${settings.ext.jarSuffix}")
+    archiveBaseName.set("discordify-0.1.0-alpha.3${rootProject.ext.jarSuffix}")
     manifest {
         attributes(
             "Fabric-Mod-ID": "discordify",
@@ -81,6 +121,7 @@ tasks.named("jar") {
     }
 }
 
-tasks.named("remapJar") {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${settings.ext.jarSuffix}")
+// remapJar may not exist in all Loom versions - only configure if present
+tasks.withType(com.mojang.remapjar.RemapJar) {
+    archiveBaseName.set("discordify-0.1.0-alpha.3${rootProject.ext.jarSuffix}")
 }
