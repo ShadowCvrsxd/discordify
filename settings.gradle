@@ -9,10 +9,4 @@ pluginManagement {
     }
 }
 
-toolchainManagement {
-    foojay {
-        autoDetect(true)
-    }
-}
-
 rootProject.name = "discordify"
