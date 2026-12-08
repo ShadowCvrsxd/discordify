@@ -1,40 +1,45 @@
-// Read minecraft_version from -Pmc= or gradle.properties
-def mcVersion = project.hasProperty('mc') ? project.getProperty('mc') : project.getProperty('minecraft_version')
+buildscript {
+    // Read minecraft_version from -Pmc= or gradle.properties
+    def mcVersion = project.hasProperty('mc') ? project.getProperty('mc') : project.getProperty('minecraft_version')
 
-// Load the corresponding versions/<mc>.properties file
-def versionPropsFile = file("versions/${mcVersion}.properties")
-if (!versionPropsFile.exists()) {
-    throw new GradleException("Version properties file not found: ${versionPropsFile.absolutePath}")
+    // Load the corresponding versions/<mc>.properties file
+    def versionPropsFile = file("versions/${mcVersion}.properties")
+    if (!versionPropsFile.exists()) {
+        throw new GradleException("Version properties file not found: ${versionPropsFile.absolutePath}")
+    }
+    def versionProps = new Properties()
+    versionPropsFile.withInputStream { versionProps.load(it) }
+
+    // Extract properties and set as project extra properties for later use
+    ext.mcVersion = versionProps.getProperty('minecraft_version')
+    ext.loomPlugin = versionProps.getProperty('loom_plugin')
+    ext.loomVersion = versionProps.getProperty('loom_version')
+    ext.useMappings = versionProps.getProperty('use_mappings').toBoolean()
+    ext.javaRelease = versionProps.getProperty('java_release') as int
+    ext.loaderVersion = versionProps.getProperty('loader_version')
+    ext.fabricApiVersion = versionProps.getProperty('fabric_api_version')
+    ext.minecraftDependency = versionProps.getProperty('minecraft_dependency')
+    ext.jarSuffix = versionProps.getProperty('jar_suffix')
+
+    // Check if building for 26.3 to enable v26 resource overlay
+    ext.isV26 = (mcVersion == '26.3')
 }
-def versionProps = new Properties()
-versionPropsFile.withInputStream { versionProps.load(it) }
-
-// Extract properties
-def minecraftVersion = versionProps.getProperty('minecraft_version')
-def loomPlugin = versionProps.getProperty('loom_plugin')
-def loomVersion = versionProps.getProperty('loom_version')
-def useMappings = versionProps.getProperty('use_mappings').toBoolean()
-def javaRelease = versionProps.getProperty('java_release') as int
-def loaderVersion = versionProps.getProperty('loader_version')
-def fabricApiVersion = versionProps.getProperty('fabric_api_version')
-def minecraftDependency = versionProps.getProperty('minecraft_dependency')
-def jarSuffix = versionProps.getProperty('jar_suffix')
 
 plugins {
     // Declare both plugin ids with apply false
-    id loomPlugin version loomVersion apply false
+    id project.loomPlugin version project.loomVersion apply false
     id "java"
 }
 
 // Apply the Loom plugin dynamically
-apply plugin: loomPlugin
+apply plugin: project.loomPlugin
 
 group = "com.discordify"
 version = "0.1.0-alpha.3"
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(javaRelease)
+        languageVersion = JavaLanguageVersion.of(project.javaRelease)
     }
 }
 
@@ -44,16 +49,16 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${minecraftDependency}"
+    minecraft "com.mojang:minecraft:${project.minecraftDependency}"
     
-    if (useMappings) {
+    if (project.useMappings) {
         mappings loom.officialMojangMappings()
     }
 
     // For 26.3: use implementation instead of modImplementation
-    def depConfig = useMappings ? "modImplementation" : "implementation"
-    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${loaderVersion}")
-    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}")
+    def depConfig = project.useMappings ? "modImplementation" : "implementation"
+    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${project.loaderVersion}")
+    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${project.fabricApiVersion}")
 
     // ponytail: OkHttp replaces the hand-rolled TLS/HTTP parser; `include` embeds runtime jars in the mod.
     include(implementation("com.squareup.okhttp3:okhttp:4.12.0"))
@@ -74,6 +79,17 @@ dependencies {
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
 
+// v26 resource overlay: replaces main resources when building for 26.3
+if (project.isV26) {
+    sourceSets {
+        main {
+            resources {
+                srcDirs = ["src/v26/resources"] + srcDirs
+            }
+        }
+    }
+}
+
 loom {
     runs {
         client {
@@ -88,7 +104,7 @@ tasks.withType(Test) {
 }
 
 tasks.named("jar") {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${jarSuffix}")
+    archiveBaseName.set("discordify-0.1.0-alpha.3${project.jarSuffix}")
     manifest {
         attributes(
             "Fabric-Mod-ID": "discordify",
@@ -96,4 +112,8 @@ tasks.named("jar") {
             "Main-Class": "com.discordify.DiscordifyMod"
         )
     }
+}
+
+tasks.named("remapJar") {
+    archiveBaseName.set("discordify-0.1.0-alpha.3${project.jarSuffix}")
 }

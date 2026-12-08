@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.discordify.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ChatComponentMixin",
+    "ChatLineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
