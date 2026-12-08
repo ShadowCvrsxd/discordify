@@ -6,4 +6,11 @@ pluginManagement {
     }
 }
 
+// Foojay toolchain resolver for Java 21 and 25 provisioning
+toolchainManagement {
+    foojay {
+        autoDetect(true)
+    }
+}
+
 rootProject.name = "discordify"
