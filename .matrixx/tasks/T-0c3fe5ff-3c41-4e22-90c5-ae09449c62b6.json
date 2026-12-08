@@ -1,0 +1,12 @@
+{
+  "id": "T-0c3fe5ff-3c41-4e22-90c5-ae09449c62b6",
+  "subject": "Grep-verify tokens and append evidence inventory",
+  "description": "Append grep output to .omo/evidence/alpha2/test-inventory.md (APPEND only).",
+  "status": "completed",
+  "activeForm": "Appending evidence",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddfe786dffeXD2KyZ2MTFyL81",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

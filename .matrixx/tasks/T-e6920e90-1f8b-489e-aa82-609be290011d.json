@@ -1,0 +1,12 @@
+{
+  "id": "T-e6920e90-1f8b-489e-aa82-609be290011d",
+  "subject": "Apply Task 4 source changes",
+  "description": "ChatComponentMixin: import ResourceKind, filter PAGE matches for immediate strip while keeping full pendingMatches. EmbedManager: add originalUrl/originalKind to Embed, move non-PAGE hide into ensureDecoding success after new GifPlayer.",
+  "status": "completed",
+  "activeForm": "Applying Task 4 source changes",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_ddd956406ffeoXJCNsezBeEN1u",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

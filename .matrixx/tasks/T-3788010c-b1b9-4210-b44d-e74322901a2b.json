@@ -1,0 +1,12 @@
+{
+  "id": "T-3788010c-b1b9-4210-b44d-e74322901a2b",
+  "subject": "Add RED strip guard test to ChatComponentMixinGuardTest",
+  "description": "gifUrlSurvivesInitialStrip: immediate strip excludes non-PAGE, pendingMatches retains full list",
+  "status": "completed",
+  "activeForm": "Adding strip guard RED test",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_ddd9fc771ffe8Zp154jg8fFgV8",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

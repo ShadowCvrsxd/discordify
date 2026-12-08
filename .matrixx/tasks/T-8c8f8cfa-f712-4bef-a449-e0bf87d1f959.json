@@ -1,0 +1,12 @@
+{
+  "id": "T-8c8f8cfa-f712-4bef-a449-e0bf87d1f959",
+  "subject": "Add 2 RED shouldResolve tests to ResourceDownloaderTest",
+  "description": "Add ResourceMatch import and 2 failing-first @Test methods near klipy tests; no product code.",
+  "status": "completed",
+  "activeForm": "Adding RED shouldResolve tests",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dde315752ffeJIpIOso4Q8WpMU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

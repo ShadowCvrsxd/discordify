@@ -1,0 +1,11 @@
+{
+  "id": "T-a5c0ad23-0514-4702-b5d7-70f0ba766a50",
+  "subject": "KLIPY key leak scan",
+  "description": "Key appears 0 times in every .omo/evidence/task-4-* file, counts only",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dde230a93ffegtQatSWRMlq0fl",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

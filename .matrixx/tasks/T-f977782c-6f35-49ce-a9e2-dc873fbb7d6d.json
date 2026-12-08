@@ -1,0 +1,12 @@
+{
+  "id": "T-f977782c-6f35-49ce-a9e2-dc873fbb7d6d",
+  "subject": "Add RED two-GIF gap test to EmbedManagerLayoutTest",
+  "description": "twoGifSlotsKeepTextGap asserting GIF rect fits strip1 [320,350]; fails with current [330,360]",
+  "status": "completed",
+  "activeForm": "Adding geometry RED test",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_ddd9fc771ffe8Zp154jg8fFgV8",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

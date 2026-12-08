@@ -1,0 +1,12 @@
+{
+  "id": "T-88bd3ef6-6998-40fb-a49b-e819dad651ff",
+  "subject": "Add MIN_VISIBLE_LINES constant and update reserveForViewport",
+  "description": "Add `static final int MIN_VISIBLE_LINES = 3;` with ponytail comment near line 40; change available calc to `linesPerPage - MIN_VISIBLE_LINES - slot - earlierReserved`; update stale comment, keep `< 1 ? 0` clamp.",
+  "status": "completed",
+  "activeForm": "Updating reserveForViewport",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_db9d92263ffe9Nf5gwqQd8YxhU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

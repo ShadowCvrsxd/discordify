@@ -1,0 +1,11 @@
+{
+  "id": "T-2a93b583-967e-4999-a950-a4767c13d091",
+  "subject": "Record baseline mods dir state",
+  "description": "ls -l and sha256sum of three discordify files; confirm active jar identity",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddf3d623ffepjKd3Ick0RmsG5",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

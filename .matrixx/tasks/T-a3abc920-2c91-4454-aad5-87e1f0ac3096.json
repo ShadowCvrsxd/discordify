@@ -1,0 +1,13 @@
+{
+  "id": "T-a3abc920-2c91-4454-aad5-87e1f0ac3096",
+  "subject": "Append version evidence to inventory",
+  "description": "Append `grep 'version = ' build.gradle` output (alpha.1) to .omo/evidence/alpha2/test-inventory.md without overwriting other agents' lines.",
+  "status": "completed",
+  "activeForm": "Appending evidence inventory",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddfe7871ffeoHMkjaz5BU19CS",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "medium",
+  "generation": 0
+}

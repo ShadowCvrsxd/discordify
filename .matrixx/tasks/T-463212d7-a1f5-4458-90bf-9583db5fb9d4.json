@@ -1,0 +1,12 @@
+{
+  "id": "T-463212d7-a1f5-4458-90bf-9583db5fb9d4",
+  "subject": "Add embed component to Pending and both constructors",
+  "description": "Append final `Embed embed` component to Pending record; append `, embed` at line ~426 and `, p.embed()` at line ~443.",
+  "status": "completed",
+  "activeForm": "Extending Pending record",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_db9d92263ffe9Nf5gwqQd8YxhU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

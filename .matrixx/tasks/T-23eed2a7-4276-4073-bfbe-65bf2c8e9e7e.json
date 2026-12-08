@@ -1,0 +1,13 @@
+{
+  "id": "T-23eed2a7-4276-4073-bfbe-65bf2c8e9e7e",
+  "subject": "Stage, commit and push to master",
+  "description": "Stage ONLY ReleaseConfigTest.java; commit with explicit identity and message; HEAD==origin/master so push directly, no force/rebase.",
+  "status": "completed",
+  "activeForm": "Committing and pushing",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddfe7871ffeoHMkjaz5BU19CS",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "high",
+  "generation": 0
+}

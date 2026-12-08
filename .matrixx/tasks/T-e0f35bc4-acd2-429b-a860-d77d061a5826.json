@@ -1,0 +1,11 @@
+{
+  "id": "T-e0f35bc4-acd2-429b-a860-d77d061a5826",
+  "subject": "Rename active alpha.1 jar",
+  "description": "mv active alpha.1 jar to .disabled.<timestamp> (reversible, no delete)",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddf3d623ffepjKd3Ick0RmsG5",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

@@ -1,0 +1,12 @@
+{
+  "id": "T-6528d01b-cace-431d-9653-c88f873ff5aa",
+  "subject": "Add zero-reserve guard and draw-site hide in prepare()",
+  "description": "Before pendingDraws.add insert `if (p.reserve() == 0) continue;`; after it insert idempotent hide block using literal hideQueued, queueHide with originalUrl, then `hideQueued = true`.",
+  "status": "completed",
+  "activeForm": "Wiring draw-site hide",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_db9d92263ffe9Nf5gwqQd8YxhU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

@@ -1,0 +1,12 @@
+{
+  "id": "T-9177abf1-e97b-495c-a300-c00e996ac2f8",
+  "subject": "Read target files and confirm main-source tokens",
+  "description": "Read all 6 scoped test files + token existence in main sources for the 7 guards.",
+  "status": "completed",
+  "activeForm": "Reading files and confirming tokens",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddfe786dffeXD2KyZ2MTFyL81",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

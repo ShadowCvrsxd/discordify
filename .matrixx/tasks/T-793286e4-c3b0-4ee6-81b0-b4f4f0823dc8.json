@@ -1,0 +1,12 @@
+{
+  "id": "T-793286e4-c3b0-4ee6-81b0-b4f4f0823dc8",
+  "subject": "Add hideQueued field to Embed",
+  "description": "Add `boolean hideQueued;` to private static final class Embed (defaults false).",
+  "status": "completed",
+  "activeForm": "Adding hideQueued field",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_db9d92263ffe9Nf5gwqQd8YxhU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

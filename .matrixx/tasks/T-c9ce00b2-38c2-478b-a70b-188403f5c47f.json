@@ -1,0 +1,12 @@
+{
+  "id": "T-c9ce00b2-38c2-478b-a70b-188403f5c47f",
+  "subject": "Commit Task 4",
+  "description": "Stage explicit paths and commit with exact message: fix(chat): hide media URL only after its GIF renders",
+  "status": "completed",
+  "activeForm": "Committing Task 4",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_ddd956406ffeoXJCNsezBeEN1u",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

@@ -1,0 +1,15 @@
+{
+  "id": "T-e8ba4461-4f1d-49ab-beba-5c5c5273638d",
+  "subject": "plan-2: Generate work plan via plan_create to .matrixx/plans/discordify-auto-tests-alpha2.md",
+  "description": "",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "metadata": {
+    "result": "old plan task closed during freeze follow-up"
+  },
+  "threadID": "ses_dde8ae7caffe77CJz4JjfnZGHE",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "high",
+  "generation": 0
+}

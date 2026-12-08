@@ -1,0 +1,12 @@
+{
+  "id": "T-3c25ca0f-b769-4b46-8d0f-8eb17ba3339b",
+  "subject": "Verify guards textually, no Gradle",
+  "description": "Grep-confirm all five guard conditions in EmbedManager.java. Do NOT run Gradle. Report changed regions.",
+  "status": "completed",
+  "activeForm": "Verifying guards",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_db9d92263ffe9Nf5gwqQd8YxhU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

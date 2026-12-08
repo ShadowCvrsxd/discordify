@@ -25,13 +25,13 @@ jobs:
           name: Artifacts
           path: build/libs/
       - name: Publish jar to GitHub Releases
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: v0.1.0-alpha.2-mc1.21.11
-          name: v0.1.0-alpha.2-mc1.21.11
-          files: build/libs/discordify-0.1.0-alpha.2.jar
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          files: build/libs/discordify-${{ github.ref_name }}.jar
           generate_release_notes: true
       - uses: actions/upload-artifact@v4
         if: failure()

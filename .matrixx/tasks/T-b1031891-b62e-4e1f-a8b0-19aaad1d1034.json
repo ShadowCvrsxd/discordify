@@ -1,0 +1,11 @@
+{
+  "id": "T-b1031891-b62e-4e1f-a8b0-19aaad1d1034",
+  "subject": "Write evidence file",
+  "description": "write verbatim commands/outputs to .omo/evidence/alpha2/jar-deploy.txt; confirm git status",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddf3d623ffepjKd3Ick0RmsG5",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

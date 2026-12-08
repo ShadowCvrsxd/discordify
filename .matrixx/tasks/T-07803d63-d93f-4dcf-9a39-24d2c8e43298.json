@@ -1,0 +1,15 @@
+{
+  "id": "T-07803d63-d93f-4dcf-9a39-24d2c8e43298",
+  "subject": "plan-3: Self-review: classify gaps (critical/minor/ambiguous)",
+  "description": "",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "metadata": {
+    "result": "no critical gaps; invalid reference ranges fixed; QA subfields added"
+  },
+  "threadID": "ses_dde8ae7caffe77CJz4JjfnZGHE",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "high",
+  "generation": 0
+}

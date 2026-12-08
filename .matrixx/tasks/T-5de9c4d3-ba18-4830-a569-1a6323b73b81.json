@@ -1,0 +1,11 @@
+{
+  "id": "T-5de9c4d3-ba18-4830-a569-1a6323b73b81",
+  "subject": "Modify drainHideRequests to defer hideUrl to next tick via Minecraft.execute()",
+  "description": "",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_db977b676ffeJTVjId5qegZ2ya",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

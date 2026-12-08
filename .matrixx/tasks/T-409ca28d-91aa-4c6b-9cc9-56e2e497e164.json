@@ -1,0 +1,12 @@
+{
+  "id": "T-409ca28d-91aa-4c6b-9cc9-56e2e497e164",
+  "subject": "Verify and report",
+  "description": "git diff --check clean, confirm .matrixx/ untracked, no Gradle run, no key material, report both SHAs and files.",
+  "status": "completed",
+  "activeForm": "Verifying and reporting",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_ddd956406ffeoXJCNsezBeEN1u",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

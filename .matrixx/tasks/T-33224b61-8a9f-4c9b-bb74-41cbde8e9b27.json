@@ -1,0 +1,15 @@
+{
+  "id": "T-33224b61-8a9f-4c9b-bb74-41cbde8e9b27",
+  "subject": "plan-4: Present summary with auto-resolved items and decisions needed",
+  "description": "",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "metadata": {
+    "decisions": "user declined pre-retest; targeted A+LZW only; no upload deferral; root cause unproven"
+  },
+  "threadID": "ses_dde8ae7caffe77CJz4JjfnZGHE",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "high",
+  "generation": 0
+}

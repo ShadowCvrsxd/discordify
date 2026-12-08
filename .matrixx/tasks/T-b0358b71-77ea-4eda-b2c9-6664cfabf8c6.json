@@ -1,0 +1,15 @@
+{
+  "id": "T-b0358b71-77ea-4eda-b2c9-6664cfabf8c6",
+  "subject": "plan-5: If decisions needed: wait for user, update plan",
+  "description": "",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "metadata": {
+    "decisions": "bundle+retest; zero-reserve skip draw and keep URL; no fallback in this plan; versionless UA"
+  },
+  "threadID": "ses_dde8ae7caffe77CJz4JjfnZGHE",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "high",
+  "generation": 0
+}

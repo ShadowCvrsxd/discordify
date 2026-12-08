@@ -1,0 +1,12 @@
+{
+  "id": "T-4251a0e8-a9d5-43e3-aa80-bd313a0c4fe6",
+  "subject": "Verify @Test count and git status",
+  "description": "Count @Test across src/test/java (expect 133); git status --porcelain shows only scoped modified tests, no staged, no product files.",
+  "status": "completed",
+  "activeForm": "Verifying counts and git status",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddfe786dffeXD2KyZ2MTFyL81",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

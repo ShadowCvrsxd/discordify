@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class ReleaseConfigTest {
-    private static final String EXPECTED_VERSION = "0.1.0-alpha.2";
+    private static final String EXPECTED_VERSION = "0.1.0-alpha.3";
 
     @Test
     void workflowPublishesVersionedJarToGithubReleases() throws IOException {
@@ -27,9 +27,9 @@ class ReleaseConfigTest {
         assertTrue(yaml.contains("softprops/action-gh-release@v2"));
         assertTrue(yaml.contains("secrets.GITHUB_TOKEN"));
         assertTrue(yaml.contains("generate_release_notes: true"));
-        assertTrue(yaml.contains("files: build/libs/discordify-" + v + ".jar"));
-        assertTrue(yaml.contains("tag_name: v" + v + "-mc1.21.11"));
-        assertTrue(yaml.contains("github.ref == 'refs/heads/master'"), "release must be master-only");
+        assertTrue(yaml.contains("files: build/libs/discordify-${{ github.ref_name }}.jar"));
+        assertTrue(yaml.contains("tag_name: ${{ github.ref_name }}"));
+        assertTrue(yaml.contains("startsWith(github.ref, 'refs/tags/v')"), "release must be tag-only");
         assertTrue(yaml.contains("contents: write"), "release needs write permission");
     }
 

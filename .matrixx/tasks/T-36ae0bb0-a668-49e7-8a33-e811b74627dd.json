@@ -1,0 +1,12 @@
+{
+  "id": "T-36ae0bb0-a668-49e7-8a33-e811b74627dd",
+  "subject": "Stage and commit test file with explicit identity",
+  "description": "git add only the test file; commit with explicit author/committer identity and red message.",
+  "status": "completed",
+  "activeForm": "Committing RED tests",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dde315752ffeJIpIOso4Q8WpMU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

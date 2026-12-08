@@ -1,0 +1,13 @@
+{
+  "id": "T-5c9200d2-83b3-49b4-a164-d0224ca4a78a",
+  "subject": "Verify via grep only",
+  "description": "git diff --name-only shows only ReleaseConfigTest.java (+ concurrent other-agent files); @Test count increased by 2; no local build/test.",
+  "status": "completed",
+  "activeForm": "Verifying via grep",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddfe7871ffeoHMkjaz5BU19CS",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "high",
+  "generation": 0
+}

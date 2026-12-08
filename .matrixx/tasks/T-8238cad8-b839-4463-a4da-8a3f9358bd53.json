@@ -1,0 +1,11 @@
+{
+  "id": "T-8238cad8-b839-4463-a4da-8a3f9358bd53",
+  "subject": "Verify CI JSON (RED/GREEN) and test count",
+  "description": "Check conclusion, headSha, distinct run IDs, 124 tests/0 failures/0 errors",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dde230a93ffegtQatSWRMlq0fl",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

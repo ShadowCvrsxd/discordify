@@ -1,0 +1,12 @@
+{
+  "id": "T-36712937-c97d-4e36-87d1-ef0860e5aef4",
+  "subject": "Remove queueHide block from ensureDecoding",
+  "description": "Remove lines 322-326 (the `if (embed.originalKind != ResourceKind.PAGE) queueHide(...)` block and its two comment lines); keep player creation + failure path unchanged.",
+  "status": "completed",
+  "activeForm": "Removing ensureDecoding hide",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_db9d92263ffe9Nf5gwqQd8YxhU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

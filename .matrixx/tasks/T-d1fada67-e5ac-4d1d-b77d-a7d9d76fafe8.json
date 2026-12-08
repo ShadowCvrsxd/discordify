@@ -1,0 +1,12 @@
+{
+  "id": "T-d1fada67-e5ac-4d1d-b77d-a7d9d76fafe8",
+  "subject": "Report added tests and observed count",
+  "description": "Report each added test name, observed @Test count, and whether ReleaseConfigTest edits were visible. No commit.",
+  "status": "completed",
+  "activeForm": "Reporting results",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddfe786dffeXD2KyZ2MTFyL81",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

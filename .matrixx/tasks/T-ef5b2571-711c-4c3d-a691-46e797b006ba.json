@@ -1,0 +1,12 @@
+{
+  "id": "T-ef5b2571-711c-4c3d-a691-46e797b006ba",
+  "subject": "Apply Task 5 source + test changes",
+  "description": "EmbedManager: add gifDrawRows helper and use it for gifH in prepare. EmbedManagerLayoutTest: update twoGifSlotsKeepTextGap to use gifDrawRows(reserve,true), add gifDrawRows(1,true)==1 assertion.",
+  "status": "completed",
+  "activeForm": "Applying Task 5 source and test changes",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_ddd956406ffeoXJCNsezBeEN1u",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

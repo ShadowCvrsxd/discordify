@@ -1,0 +1,12 @@
+{
+  "id": "T-3351d40a-ffab-4ce8-a2f5-bac5cf4925cd",
+  "subject": "Fetch, rebase, push to origin/master",
+  "description": "git fetch origin master && git rebase origin/master && git push origin master (no force).",
+  "status": "completed",
+  "activeForm": "Pushing RED commit",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dde315752ffeJIpIOso4Q8WpMU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

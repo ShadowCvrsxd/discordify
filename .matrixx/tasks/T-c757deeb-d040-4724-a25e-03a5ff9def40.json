@@ -1,0 +1,11 @@
+{
+  "id": "T-c757deeb-d040-4724-a25e-03a5ff9def40",
+  "subject": "Verify downloaded jar hash",
+  "description": "sha256sum downloaded alpha.2 jar; confirm exists and differs from both old hashes",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddf3d623ffepjKd3Ick0RmsG5",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

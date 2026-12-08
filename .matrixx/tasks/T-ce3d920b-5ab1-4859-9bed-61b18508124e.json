@@ -1,0 +1,15 @@
+{
+  "id": "T-ce3d920b-5ab1-4859-9bed-61b18508124e",
+  "subject": "plan-3: Self-review: classify gaps (critical/minor/ambiguous)",
+  "description": "",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "metadata": {
+    "result": "no critical gaps; defaults applied; freeze and scroll cutoff explicitly out of scope"
+  },
+  "threadID": "ses_dde8ae7caffe77CJz4JjfnZGHE",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "high",
+  "generation": 0
+}

@@ -1,0 +1,12 @@
+{
+  "id": "T-b375de50-3143-4a97-948d-10502f0cd9cf",
+  "subject": "Add two RED deferral tests to EmbedManagerAsyncDecodeTest",
+  "description": "queueHideForGifOnlyAfterDecodeSuccess + gifFailureLeavesUrlVisible via source guards matching existing style",
+  "status": "completed",
+  "activeForm": "Adding deferral RED tests",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_ddd9fc771ffe8Zp154jg8fFgV8",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

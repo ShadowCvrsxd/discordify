@@ -1,0 +1,12 @@
+{
+  "id": "T-663cdec2-8293-4958-9bf6-96a49be0ecdf",
+  "subject": "Verify shouldResolve absent in product source",
+  "description": "grep -c shouldResolve src/main/.../ResourceDownloader.java must be 0; append output to .omo/evidence/task-4-fix-forward.txt",
+  "status": "completed",
+  "activeForm": "Verifying RED precondition",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dde315752ffeJIpIOso4Q8WpMU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

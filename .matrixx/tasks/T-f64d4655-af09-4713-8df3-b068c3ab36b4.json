@@ -1,0 +1,13 @@
+{
+  "id": "T-f64d4655-af09-4713-8df3-b068c3ab36b4",
+  "subject": "Add 2 failing-first alpha.2 tests",
+  "description": "Edit only ReleaseConfigTest.java: add EXPECTED_VERSION constant + fabricModVersionMatchesGradleVersion + readmeDocumentsCurrentVersion. Leave existing assertions untouched.",
+  "status": "completed",
+  "activeForm": "Adding alpha.2 tests",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddfe7871ffeoHMkjaz5BU19CS",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "priority": "high",
+  "generation": 0
+}

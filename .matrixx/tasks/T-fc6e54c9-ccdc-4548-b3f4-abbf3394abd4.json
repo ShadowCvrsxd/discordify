@@ -1,0 +1,11 @@
+{
+  "id": "T-fc6e54c9-ccdc-4548-b3f4-abbf3394abd4",
+  "subject": "Verify final state",
+  "description": "hash match, old active absent, exactly one enabled discordify jar",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dddf3d623ffepjKd3Ick0RmsG5",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}

@@ -1,0 +1,12 @@
+{
+  "id": "T-cf7f3531-5d24-44ad-8f8b-9c5961b04583",
+  "subject": "Capture RED CI evidence and assert failure",
+  "description": "Discover run ID, gh run watch, save gh run view JSON to .omo/evidence/ci-tier1-todo4-red.json, assert conclusion failure and headSha.",
+  "status": "completed",
+  "activeForm": "Capturing RED CI evidence",
+  "blocks": [],
+  "blockedBy": [],
+  "threadID": "ses_dde315752ffeJIpIOso4Q8WpMU",
+  "projectRoot": "/home/shadowcvrsxd/my/mods-minecraft/discordify",
+  "generation": 0
+}
