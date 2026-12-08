@@ -1,16 +1,12 @@
-plugins {
-    id project.loomPlugin version project.loomVersion apply false
-    id "java"
-}
-
-apply plugin: project.loomPlugin
+apply plugin: "java"
+apply plugin: settings.ext.loomPlugin
 
 group = "com.discordify"
 version = "0.1.0-alpha.3"
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(project.javaRelease)
+        languageVersion = JavaLanguageVersion.of(settings.ext.javaRelease)
     }
 }
 
@@ -20,16 +16,16 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraftDependency}"
+    minecraft "com.mojang:minecraft:${settings.ext.minecraftDependency}"
     
-    if (project.useMappings) {
+    if (settings.ext.useMappings) {
         mappings loom.officialMojangMappings()
     }
 
     // For 26.3: use implementation instead of modImplementation
-    def depConfig = project.useMappings ? "modImplementation" : "implementation"
-    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${project.loaderVersion}")
-    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${project.fabricApiVersion}")
+    def depConfig = settings.ext.useMappings ? "modImplementation" : "implementation"
+    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${settings.ext.loaderVersion}")
+    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${settings.ext.fabricApiVersion}")
 
     // ponytail: OkHttp replaces the hand-rolled TLS/HTTP parser; `include` embeds runtime jars in the mod.
     include(implementation("com.squareup.okhttp3:okhttp:4.12.0"))
@@ -51,7 +47,7 @@ dependencies {
 }
 
 // v26 resource overlay: replaces main resources when building for 26.3
-if (project.isV26) {
+if (settings.ext.isV26) {
     sourceSets {
         main {
             resources {
@@ -75,7 +71,7 @@ tasks.withType(Test) {
 }
 
 tasks.named("jar") {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${project.jarSuffix}")
+    archiveBaseName.set("discordify-0.1.0-alpha.3${settings.ext.jarSuffix}")
     manifest {
         attributes(
             "Fabric-Mod-ID": "discordify",
@@ -83,4 +79,8 @@ tasks.named("jar") {
             "Main-Class": "com.discordify.DiscordifyMod"
         )
     }
+}
+
+tasks.named("remapJar") {
+    archiveBaseName.set("discordify-0.1.0-alpha.3${settings.ext.jarSuffix}")
 }

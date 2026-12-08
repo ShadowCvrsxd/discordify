@@ -20,25 +20,16 @@ if (!versionPropsFile.exists()) {
 def versionProps = new Properties()
 versionPropsFile.withInputStream { versionProps.load(it) }
 
-// Extract properties
-def versionProperties = [
-    'minecraftVersion': versionProps.getProperty('minecraft_version'),
-    'loomPlugin': versionProps.getProperty('loom_plugin'),
-    'loomVersion': versionProps.getProperty('loom_version'),
-    'useMappings': versionProps.getProperty('use_mappings').toBoolean(),
-    'javaRelease': versionProps.getProperty('java_release') as int,
-    'loaderVersion': versionProps.getProperty('loader_version'),
-    'fabricApiVersion': versionProps.getProperty('fabric_api_version'),
-    'minecraftDependency': versionProps.getProperty('minecraft_dependency'),
-    'jarSuffix': versionProps.getProperty('jar_suffix'),
-    'isV26': (mcVersion == '26.3')
-]
-
-// Pass properties to root project before it's evaluated
-rootProject.beforeEvaluate {
-    versionProperties.each { key, value ->
-        ext[key] = value
-    }
-}
+// Store properties in settings extra properties
+ext.set('mcVersion', versionProps.getProperty('minecraft_version'))
+ext.set('loomPlugin', versionProps.getProperty('loom_plugin'))
+ext.set('loomVersion', versionProps.getProperty('loom_version'))
+ext.set('useMappings', versionProps.getProperty('use_mappings').toBoolean())
+ext.set('javaRelease', versionProps.getProperty('java_release') as int)
+ext.set('loaderVersion', versionProps.getProperty('loader_version'))
+ext.set('fabricApiVersion', versionProps.getProperty('fabric_api_version'))
+ext.set('minecraftDependency', versionProps.getProperty('minecraft_dependency'))
+ext.set('jarSuffix', versionProps.getProperty('jar_suffix'))
+ext.set('isV26', (mcVersion == '26.3'))
 
 rootProject.name = "discordify"
