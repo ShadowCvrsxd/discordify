@@ -85,7 +85,7 @@ loom {
 
 tasks.withType(Test) {
     useJUnitPlatform()
-    systemProperty 'discordify.mc', ext.mcVersion
+    systemProperty 'discordify.mc', project.ext.mcVersion
 }
 
 tasks.named("jar") {
