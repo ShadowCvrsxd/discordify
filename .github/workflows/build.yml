@@ -40,11 +40,19 @@ jobs:
       - name: Test summary
         if: always()
         run: grep -h '<testsuite ' build/test-results/test/*.xml || true
+      - name: Find JAR artifact
+        run: |
+          echo "Looking for JAR with suffix ${{ matrix.jar-suffix }}"
+          ls -la build/libs/
+          JAR_PATH=$(find build/libs -name "*${{ matrix.jar-suffix }}*.jar" | head -1)
+          echo "Found JAR: $JAR_PATH"
+          echo "JAR_PATH=$JAR_PATH" >> $GITHUB_OUTPUT
+        id: find-jar
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact-name }}
-          path: build/libs/discordify-0.1.0-alpha.3${{ matrix.jar-suffix }}.jar
+          path: ${{ steps.find-jar.outputs.JAR_PATH }}
           if-no-files-found: error
 
   publish:
