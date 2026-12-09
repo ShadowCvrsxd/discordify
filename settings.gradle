@@ -38,16 +38,5 @@ gradle.ext.fabricApiVersion = versionProps.getProperty('fabric_api_version')
 gradle.ext.minecraftDependency = versionProps.getProperty('minecraft_dependency')
 gradle.ext.jarSuffix = versionProps.getProperty('jar_suffix')
 gradle.ext.isV26 = (mcVersion == '26.3')
-gradle.ext.loomArtifact = gradle.ext.loomPlugin.contains('.') ? gradle.ext.loomPlugin.split('\\.').last() : gradle.ext.loomPlugin
-
-buildscript {
-    repositories {
-        mavenCentral()
-        maven { url 'https://maven.fabricmc.net/' }
-    }
-    dependencies {
-        classpath "net.fabricmc:${gradle.ext.loomArtifact}:${gradle.ext.loomVersion}"
-    }
-}
 
 rootProject.name = "discordify"

@@ -5,7 +5,8 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        classpath "net.fabricmc:${gradle.ext.loomArtifact}:${gradle.ext.loomVersion}"
+        def loomArtifact = gradle.ext.loomPlugin.contains('.') ? gradle.ext.loomPlugin.split('\\.').last() : gradle.ext.loomPlugin
+        classpath "net.fabricmc:${loomArtifact}:${gradle.ext.loomVersion}"
     }
 }
 
