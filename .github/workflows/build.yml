@@ -10,17 +10,16 @@ permissions:
 
 jobs:
   toolchain-spike:
-    name: Toolchain Spike (26.3)
+    name: Toolchain Spike (${{ matrix.mc }})
     runs-on: ubuntu-24.04
     if: github.event_name == 'push' && github.ref == 'refs/heads/26.3'
     strategy:
       matrix:
-        java-version: ['21', '25']
         include:
           - java-version: '21'
-            label: 'Java 21'
+            mc: '1.21.11'
           - java-version: '25'
-            label: 'Java 25'
+            mc: '26.3'
     steps:
       - uses: actions/checkout@v4
       - uses: gradle/actions/wrapper-validation@v4
@@ -28,14 +27,12 @@ jobs:
         with:
           java-version: ${{ matrix.java-version }}
           distribution: 'microsoft'
-      - name: Run build with MC 26.3
-        id: build
+      - name: Run build for MC ${{ matrix.mc }}
         run: |
           set -o pipefail
           echo "Run ID: ${{ github.run_id }}"
-          echo "Java: ${{ matrix.java-version }} (${{ matrix.label }})"
-          ./gradlew build -Pmc=26.3 --info 2>&1 | tee build.log
-          echo "Build exit code: ${PIPESTATUS[0]}"
+          echo "Java ${{ matrix.java-version }} -> MC ${{ matrix.mc }}"
+          ./gradlew build -Pmc=${{ matrix.mc }} --info 2>&1 | tee build.log
       - name: Capture resolved versions
         if: always()
         run: |
