@@ -31,6 +31,7 @@ jobs:
       - name: Run build with MC 26.3
         id: build
         run: |
+          set -o pipefail
           echo "Run ID: ${{ github.run_id }}"
           echo "Java: ${{ matrix.java-version }} (${{ matrix.label }})"
           ./gradlew build -Pmc=26.3 --info 2>&1 | tee build.log

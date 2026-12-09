@@ -93,6 +93,7 @@ tasks.named("jar") {
     }
 }
 
-tasks.named("remapJar") {
+// Loom 1.19.x (26.3) has no remapJar task - configure only if it exists.
+tasks.matching { it.name == "remapJar" }.configureEach {
     archiveBaseName.set("discordify-0.1.0-alpha.3${gradle.ext.jarSuffix}")
 }
