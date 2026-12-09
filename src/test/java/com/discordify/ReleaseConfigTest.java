@@ -29,7 +29,7 @@ class ReleaseConfigTest {
         assertTrue(yaml.contains("generate_release_notes: true"));
         assertTrue(yaml.contains("files: release/*.jar"));
         assertTrue(yaml.contains("tag_name: ${{ github.ref_name }}"));
-        assertTrue(yaml.contains("Extract version from tag"), "release must be tag-only");
+        assertTrue(yaml.contains("refs/tags/v"), "release must be tag-only");
         assertTrue(yaml.contains("contents: write"), "release needs write permission");
     }
 
