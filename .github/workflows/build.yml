@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [26.3, 1.21.11]
+    tags: ['v*']
 
 permissions:
   contents: write
