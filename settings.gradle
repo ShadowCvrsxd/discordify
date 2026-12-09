@@ -1,5 +1,6 @@
 pluginManagement {
     repositories {
+        mavenCentral()
         maven { url 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
     }
@@ -27,15 +28,15 @@ def versionProps = new Properties()
 versionPropsFile.withInputStream { versionProps.load(it) }
 
 // gradle.ext is visible from both settings.gradle and build.gradle.
-gradle.ext.mcVersion = mcVersion
-gradle.ext.loomPlugin = versionProps.getProperty('loom_plugin')
-gradle.ext.loomVersion = versionProps.getProperty('loom_version')
-gradle.ext.useMappings = versionProps.getProperty('use_mappings').toBoolean()
-gradle.ext.javaRelease = versionProps.getProperty('java_release') as int
-gradle.ext.loaderVersion = versionProps.getProperty('loader_version')
-gradle.ext.fabricApiVersion = versionProps.getProperty('fabric_api_version')
-gradle.ext.minecraftDependency = versionProps.getProperty('minecraft_dependency')
-gradle.ext.jarSuffix = versionProps.getProperty('jar_suffix')
-gradle.ext.isV26 = (mcVersion == '26.3')
+rootProject.ext.mcVersion = mcVersion
+rootProject.ext.loomPlugin = versionProps.getProperty('loom_plugin')
+rootProject.ext.loomVersion = versionProps.getProperty('loom_version')
+rootProject.ext.useMappings = versionProps.getProperty('use_mappings').toBoolean()
+rootProject.ext.javaRelease = versionProps.getProperty('java_release') as int
+rootProject.ext.loaderVersion = versionProps.getProperty('loader_version')
+rootProject.ext.fabricApiVersion = versionProps.getProperty('fabric_api_version')
+rootProject.ext.minecraftDependency = versionProps.getProperty('minecraft_dependency')
+rootProject.ext.jarSuffix = versionProps.getProperty('jar_suffix')
+rootProject.ext.isV26 = (mcVersion == '26.3')
 
 rootProject.name = "discordify"
