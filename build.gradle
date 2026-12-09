@@ -58,15 +58,19 @@ dependencies {
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
 
-// v26 resource overlay: replaces main resources when building for 26.3
+// v26 overlays: three files are ported to 26.3 APIs; main copies are filtered out.
 if (gradle.ext.isV26) {
-    sourceSets {
-        main {
-            resources {
-                srcDirs = ["src/v26/resources"] + srcDirs
-            }
-        }
+    def filteredMain = layout.buildDirectory.dir('generated/main26').get().asFile
+    tasks.register('copyMain26', Copy) {
+        from 'src/main/java'
+        into filteredMain
+        exclude 'com/discordify/mixin/ChatLineMixin.java'
+        exclude 'com/discordify/mixin/ChatComponentMixin.java'
+        exclude 'com/discordify/chat/EmbedManager.java'
     }
+    tasks.named('compileJava') { dependsOn 'copyMain26' }
+    sourceSets.main.java.srcDirs = ['src/v26/java', filteredMain]
+    sourceSets.main.resources.srcDirs = ['src/v26/resources', 'src/main/resources']
 }
 
 loom {
