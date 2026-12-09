@@ -70,7 +70,8 @@ if (gradle.ext.isV26) {
     }
     tasks.named('compileJava') { dependsOn 'copyMain26' }
     sourceSets.main.java.srcDirs = ['src/v26/java', filteredMain]
-    sourceSets.main.resources.srcDirs = ['src/v26/resources', 'src/main/resources']
+    // both main resource files are fully overlaid by v26 - including both dirs duplicates them.
+    sourceSets.main.resources.srcDirs = ['src/v26/resources']
 }
 
 loom {
