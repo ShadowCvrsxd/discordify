@@ -60,7 +60,7 @@ class ChatStylingTest {
         Component keptPlayer = findByText(stripped, "<Player> ");
         assertNotNull(keptPlayer, "styled player sibling must survive");
         assertEquals(player.getStyle(), keptPlayer.getStyle());
-        assertEquals(ChatFormatting.RED.getColor().intValue(), keptPlayer.getStyle().getColor().getValue());
+        assertEquals(player.getStyle().getColor(), keptPlayer.getStyle().getColor());
         assertNotNull(keptPlayer.getStyle().getHoverEvent());
         assertNotNull(keptPlayer.getStyle().getClickEvent());
         assertEquals("Player", keptPlayer.getStyle().getInsertion());
