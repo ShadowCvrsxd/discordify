@@ -4,30 +4,50 @@ pluginManagement {
         maven { url 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
     }
-    plugins {
-        id "org.gradle.toolchains.foojay-resolver-convention" version "0.8.0"
-    }
+}
 
-    // Load version properties inside pluginManagement
-    def mcVersion = gradle.hasProperty('mc') ? gradle.getProperty('mc') : gradle.getProperty('minecraft_version')
-    def versionPropsFile = file("versions/${mcVersion}.properties")
-    if (!versionPropsFile.exists()) {
-        throw new GradleException("Version properties file not found: ${versionPropsFile.absolutePath}")
-    }
-    def versionProps = new Properties()
-    versionPropsFile.withInputStream { versionProps.load(it) }
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
 
-    // Extract properties and set as root project extra properties
-    rootProject.ext.mcVersion = versionProps.getProperty('minecraft_version')
-    rootProject.ext.loomPlugin = versionProps.getProperty('loom_plugin')
-    rootProject.ext.loomVersion = versionProps.getProperty('loom_version')
-    rootProject.ext.useMappings = versionProps.getProperty('use_mappings').toBoolean()
-    rootProject.ext.javaRelease = versionProps.getProperty('java_release') as int
-    rootProject.ext.loaderVersion = versionProps.getProperty('loader_version')
-    rootProject.ext.fabricApiVersion = versionProps.getProperty('fabric_api_version')
-    rootProject.ext.minecraftDependency = versionProps.getProperty('minecraft_dependency')
-    rootProject.ext.jarSuffix = versionProps.getProperty('jar_suffix')
-    rootProject.ext.isV26 = (mcVersion == '26.3')
+// Read -Pmc= first, then fall back to gradle.properties. gradle.startParameter
+// is the ONLY reliable place to read -P properties at settings-evaluation time.
+def cmdProps = gradle.startParameter.projectProperties
+def mcVersion = cmdProps.get('mc')
+if (!mcVersion) {
+    def gp = new Properties()
+    file('gradle.properties').withInputStream { gp.load(it) }
+    mcVersion = gp.getProperty('minecraft_version')
+}
+
+def versionPropsFile = file("versions/${mcVersion}.properties")
+if (!versionPropsFile.exists()) {
+    throw new GradleException("Version properties file not found: ${versionPropsFile.absolutePath}")
+}
+def versionProps = new Properties()
+versionPropsFile.withInputStream { versionProps.load(it) }
+
+// gradle.ext is visible from both settings.gradle and build.gradle.
+gradle.ext.mcVersion = mcVersion
+gradle.ext.loomPlugin = versionProps.getProperty('loom_plugin')
+gradle.ext.loomVersion = versionProps.getProperty('loom_version')
+gradle.ext.useMappings = versionProps.getProperty('use_mappings').toBoolean()
+gradle.ext.javaRelease = versionProps.getProperty('java_release') as int
+gradle.ext.loaderVersion = versionProps.getProperty('loader_version')
+gradle.ext.fabricApiVersion = versionProps.getProperty('fabric_api_version')
+gradle.ext.minecraftDependency = versionProps.getProperty('minecraft_dependency')
+gradle.ext.jarSuffix = versionProps.getProperty('jar_suffix')
+gradle.ext.isV26 = (mcVersion == '26.3')
+gradle.ext.loomArtifact = gradle.ext.loomPlugin.contains('.') ? gradle.ext.loomPlugin.split('\\.').last() : gradle.ext.loomPlugin
+
+buildscript {
+    repositories {
+        mavenCentral()
+        maven { url 'https://maven.fabricmc.net/' }
+    }
+    dependencies {
+        classpath "net.fabricmc:${gradle.ext.loomArtifact}:${gradle.ext.loomVersion}"
+    }
 }
 
 rootProject.name = "discordify"

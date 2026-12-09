@@ -1,54 +1,23 @@
 buildscript {
-    // Load version properties inside buildscript so they're available for classpath
-    def mcVersion = project.hasProperty('mc') ? project.getProperty('mc') : project.getProperty('minecraft_version')
-    def versionPropsFile = file("versions/${mcVersion}.properties")
-    if (!versionPropsFile.exists()) {
-        throw new GradleException("Version properties file not found: ${versionPropsFile.absolutePath}")
-    }
-    def versionProps = new Properties()
-    versionPropsFile.withInputStream { versionProps.load(it) }
-
-    // Extract properties
-    def loomPlugin = versionProps.getProperty('loom_plugin')
-    def loomVersion = versionProps.getProperty('loom_version')
-    def useMappings = versionProps.getProperty('use_mappings').toBoolean()
-    def javaRelease = versionProps.getProperty('java_release') as int
-    def loaderVersion = versionProps.getProperty('loader_version')
-    def fabricApiVersion = versionProps.getProperty('fabric_api_version')
-    def minecraftDependency = versionProps.getProperty('minecraft_dependency')
-    def jarSuffix = versionProps.getProperty('jar_suffix')
-    def isV26 = (mcVersion == '26.3')
-
     repositories {
         mavenCentral()
         maven { url "https://maven.fabricmc.net/" }
         gradlePluginPortal()
     }
     dependencies {
-        classpath "net.fabricmc:${loomPlugin}:${loomVersion}"
+        classpath "net.fabricmc:${gradle.ext.loomArtifact}:${gradle.ext.loomVersion}"
     }
-    
-    // Store in project extra properties for later use
-    project.ext.loomPlugin = loomPlugin
-    project.ext.loomVersion = loomVersion
-    project.ext.useMappings = useMappings
-    project.ext.javaRelease = javaRelease
-    project.ext.loaderVersion = loaderVersion
-    project.ext.fabricApiVersion = fabricApiVersion
-    project.ext.minecraftDependency = minecraftDependency
-    project.ext.jarSuffix = jarSuffix
-    project.ext.isV26 = isV26
 }
 
 apply plugin: "java"
-apply plugin: project.ext.loomPlugin
+apply plugin: gradle.ext.loomPlugin
 
 group = "com.discordify"
 version = "0.1.0-alpha.3"
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(project.ext.javaRelease)
+        languageVersion = JavaLanguageVersion.of(gradle.ext.javaRelease)
     }
 }
 
@@ -58,16 +27,16 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.ext.minecraftDependency}"
+    minecraft "com.mojang:minecraft:${gradle.ext.minecraftDependency}"
     
-    if (project.ext.useMappings) {
+    if (gradle.ext.useMappings) {
         mappings loom.officialMojangMappings()
     }
 
     // For 26.3: use implementation instead of modImplementation
-    def depConfig = project.ext.useMappings ? "modImplementation" : "implementation"
-    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${project.ext.loaderVersion}")
-    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${project.ext.fabricApiVersion}")
+    def depConfig = gradle.ext.useMappings ? "modImplementation" : "implementation"
+    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${gradle.ext.loaderVersion}")
+    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${gradle.ext.fabricApiVersion}")
 
     // ponytail: OkHttp replaces the hand-rolled TLS/HTTP parser; `include` embeds runtime jars in the mod.
     include(implementation("com.squareup.okhttp3:okhttp:4.12.0"))
@@ -89,7 +58,7 @@ dependencies {
 }
 
 // v26 resource overlay: replaces main resources when building for 26.3
-if (project.ext.isV26) {
+if (gradle.ext.isV26) {
     sourceSets {
         main {
             resources {
@@ -113,7 +82,7 @@ tasks.withType(Test) {
 }
 
 tasks.named("jar") {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${project.ext.jarSuffix}")
+    archiveBaseName.set("discordify-0.1.0-alpha.3${gradle.ext.jarSuffix}")
     manifest {
         attributes(
             "Fabric-Mod-ID": "discordify",
@@ -124,5 +93,5 @@ tasks.named("jar") {
 }
 
 tasks.named("remapJar") {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${project.ext.jarSuffix}")
+    archiveBaseName.set("discordify-0.1.0-alpha.3${gradle.ext.jarSuffix}")
 }
