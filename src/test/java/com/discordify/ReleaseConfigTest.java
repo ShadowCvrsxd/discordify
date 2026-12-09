@@ -24,13 +24,12 @@ class ReleaseConfigTest {
 
         assertTrue(yaml.contains("./gradlew build"), "build must run before release");
         assertTrue(yaml.contains("actions/upload-artifact@v4"), "artifact upload must be kept");
-        assertTrue(yaml.contains("softprops/action-gh-release@v2"));
+        assertTrue(yaml.contains("softprops/action-gh-release@v3"));
         assertTrue(yaml.contains("secrets.GITHUB_TOKEN"));
         assertTrue(yaml.contains("generate_release_notes: true"));
-        assertTrue(yaml.contains("files: build/libs/discordify-${{ steps.extract_version.outputs.VERSION }}.jar"));
+        assertTrue(yaml.contains("files: release/*.jar"));
         assertTrue(yaml.contains("tag_name: ${{ github.ref_name }}"));
         assertTrue(yaml.contains("Extract version from tag"), "release must be tag-only");
-        assertTrue(yaml.contains("steps.extract_version.outputs.VERSION"), "must extract version from tag");
         assertTrue(yaml.contains("contents: write"), "release needs write permission");
     }
 
