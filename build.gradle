@@ -5,20 +5,20 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        def loomArtifact = rootProject.ext.loomPlugin.contains('.') ? rootProject.ext.loomPlugin.split('\\.').last() : rootProject.ext.loomPlugin
-        classpath "net.fabricmc:${loomArtifact}:${rootProject.ext.loomVersion}"
+        def loomArtifact = project.gradle.ext.loomPlugin.contains('.') ? project.gradle.ext.loomPlugin.split('\\.').last() : project.gradle.ext.loomPlugin
+        classpath "net.fabricmc:${loomArtifact}:${project.gradle.ext.loomVersion}"
     }
 }
 
 apply plugin: "java"
-apply plugin: rootProject.ext.loomPlugin
+apply plugin: project.gradle.ext.loomPlugin
 
 group = "com.discordify"
 version = "0.1.0-alpha.3"
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(rootProject.ext.javaRelease)
+        languageVersion = JavaLanguageVersion.of(project.gradle.ext.javaRelease)
     }
 }
 
@@ -28,16 +28,16 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${rootProject.ext.minecraftDependency}"
+    minecraft "com.mojang:minecraft:${project.gradle.ext.minecraftDependency}"
     
-    if (rootProject.ext.useMappings) {
+    if (project.gradle.ext.useMappings) {
         mappings loom.officialMojangMappings()
     }
 
     // For 26.3: use implementation instead of modImplementation
-    def depConfig = rootProject.ext.useMappings ? "modImplementation" : "implementation"
-    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${rootProject.ext.loaderVersion}")
-    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${rootProject.ext.fabricApiVersion}")
+    def depConfig = project.gradle.ext.useMappings ? "modImplementation" : "implementation"
+    dependencies.add(depConfig, "net.fabricmc:fabric-loader:${project.gradle.ext.loaderVersion}")
+    dependencies.add(depConfig, "net.fabricmc.fabric-api:fabric-api:${project.gradle.ext.fabricApiVersion}")
 
     // ponytail: OkHttp replaces the hand-rolled TLS/HTTP parser; `include` embeds runtime jars in the mod.
     include(implementation("com.squareup.okhttp3:okhttp:4.12.0"))
@@ -59,7 +59,7 @@ dependencies {
 }
 
 // v26 overlays: three files are ported to 26.3 APIs; main copies are filtered out.
-if (rootProject.ext.isV26) {
+if (project.gradle.ext.isV26) {
     def filteredMain = layout.buildDirectory.dir('generated/main26').get().asFile
     tasks.register('copyMain26', Copy) {
         from 'src/main/java'
@@ -85,11 +85,11 @@ loom {
 
 tasks.withType(Test) {
     useJUnitPlatform()
-    systemProperty 'discordify.mc', rootProject.ext.mcVersion
+    systemProperty 'discordify.mc', project.gradle.ext.mcVersion
 }
 
 tasks.named("jar") {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${rootProject.ext.jarSuffix}")
+    archiveBaseName.set("discordify-0.1.0-alpha.3${project.gradle.ext.jarSuffix}")
     manifest {
         attributes(
             "Fabric-Mod-ID": "discordify",
@@ -101,5 +101,5 @@ tasks.named("jar") {
 
 // Loom 1.19.x (26.3) has no remapJar task - configure only if it exists.
 tasks.matching { it.name == "remapJar" }.configureEach {
-    archiveBaseName.set("discordify-0.1.0-alpha.3${rootProject.ext.jarSuffix}")
+    archiveBaseName.set("discordify-0.1.0-alpha.3${project.gradle.ext.jarSuffix}")
 }
