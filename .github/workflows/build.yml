@@ -52,6 +52,15 @@ jobs:
               echo "$hits"
             fi
           done
+          echo "=== ChatComponent 26.3 signatures ==="
+          DEOBF=/home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar
+          if [ -f "$DEOBF" ]; then
+            javap -classpath "$DEOBF" -p net.minecraft.client.gui.components.ChatComponent | grep -Ei 'addMessage|render|extractRenderState|trimmed|allMessages' | head -40
+            echo "--- inner class 1 ---"
+            javap -classpath "$DEOBF" -p 'net.minecraft.client.gui.components.ChatComponent$1' | head -30
+            echo "--- GuiMessage ---"
+            javap -classpath "$DEOBF" -p net.minecraft.client.multiplayer.chat.GuiMessage | head -40
+          fi
 
   build:
     runs-on: ubuntu-24.04
