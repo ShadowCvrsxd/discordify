@@ -44,7 +44,8 @@ public abstract class ChatComponentMixin {
 
     @Shadow private int getWidth() { return 0; }
 
-    @Shadow private boolean isChatHidden() { return false; }
+    // Mojang mappings in 26.3: isChatHidden() -> isChatOpen() (inverted logic)
+    @Shadow private boolean isChatOpen() { return false; }
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Discordify");
 
@@ -200,9 +201,10 @@ public abstract class ChatComponentMixin {
             EmbedManager.INSTANCE.clearHideLatch();
         }
         this.prevFocused = focused;
+        // Mojang mappings: isChatHidden() -> !isChatOpen()
         EmbedManager.INSTANCE.prepare(font, this.trimmedMessages, this.allMessages,
                 currentTick, this.getLineHeight(), this.getScale(), this.getWidth(), this.chatScrollbarPos,
-                this.getLinesPerPage(), this.isChatHidden(), chatJustClosed);
+                this.getLinesPerPage(), !this.isChatOpen(), chatJustClosed);
     }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("TAIL"))
