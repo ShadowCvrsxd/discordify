@@ -83,59 +83,6 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
 
-  toolchain-spike:
-    name: Toolchain Spike (${{ matrix.mc }})
-    runs-on: ubuntu-24.04
-    if: github.event_name == 'push' && github.ref == 'refs/heads/26.3'
-    strategy:
-      matrix:
-        include:
-          - java-version: '21'
-            mc: '1.21.11'
-          - java-version: '25'
-            mc: '26.3'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: gradle/actions/wrapper-validation@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: ${{ matrix.java-version }}
-          distribution: 'microsoft'
-      - name: Run build for MC ${{ matrix.mc }}
-        run: |
-          set -o pipefail
-          echo "Run ID: ${{ github.run_id }}"
-          echo "Java ${{ matrix.java-version }} -> MC ${{ matrix.mc }}"
-          ./gradlew build -Pmc=${{ matrix.mc }} --info 2>&1 | tee build.log
-      - name: Capture resolved versions
-        if: always()
-        run: |
-          echo "=== Resolved Dependencies ==="
-          grep -E "(fabric-api|fabric-loom)" build.log | head -20 || true
-          echo "=== Java Version ==="
-          java -version
-          echo "=== Gradle Version ==="
-          ./gradlew --version
-          echo "=== MC jar candidates ==="
-          find /home/runner -type f -name '*.jar' 2>/dev/null | grep -Ei 'loom|minecraft' | head -30
-          echo "=== Renamed MC classes ==="
-          for j in $(find /home/runner -type f -name '*.jar' 2>/dev/null | grep -Ei 'loom|minecraft' | head -10); do
-            hits=$(unzip -l "$j" 2>/dev/null | grep -Ei 'GuiMessage|GuiGraphics' | head -20)
-            if [ -n "$hits" ]; then
-              echo "JAR: $j"
-              echo "$hits"
-            fi
-          done
-          echo "=== ChatComponent 26.3 signatures ==="
-          DEOBF=/home/runner/.gradle/caches/fabric-loom/26.3/minecraft-client.jar
-          if [ -f "$DEOBF" ]; then
-            javap -classpath "$DEOBF" -p net.minecraft.client.gui.components.ChatComponent | grep -Ei 'addMessage|render|extractRenderState|trimmed|allMessages' | head -40
-            echo "--- inner class 1 ---"
-            javap -classpath "$DEOBF" -p 'net.minecraft.client.gui.components.ChatComponent$1' | head -30
-            echo "--- GuiMessage ---"
-            javap -classpath "$DEOBF" -p net.minecraft.client.multiplayer.chat.GuiMessage | head -40
-          fi
-
   runtime-client-test:
     name: Runtime Client Test (26.3)
     runs-on: ubuntu-24.04
