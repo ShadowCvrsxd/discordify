@@ -23,10 +23,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import org.spongepowered.asm.mixin.injection.wrap.Operation;
 
 @Mixin(value = ChatComponent.class, priority = 1001)
 public abstract class ChatComponentMixin {
@@ -132,21 +132,15 @@ public abstract class ChatComponentMixin {
         EmbedManager.INSTANCE.onMessage(matches, newest.addedTime(), prefix == null ? "" : prefix, urlWidth);
     }
 
-    // ponytail: cooperate with chat_heads' @ModifyArg(index=2) on x2 — shift only y1/y2 so both
-    // mods' edits to the same fill() call survive. Higher mixin priority runs this handler last.
-    @ModifyArgs(method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V"))
-    private static void shiftBackground(Args args, int chatBottom, int entryHeight,
-                                        ChatComponent.ChatGraphicsAccess access, int width, float opacity,
-                                        GuiMessage.Line line, int slot, float textBackgroundOpacity) {
-        int[] y = EmbedManager.backgroundFillY(chatBottom, entryHeight, slot,
-                EmbedManager.INSTANCE.shiftRowsForSlot(slot), EmbedManager.INSTANCE.backgroundSpanRows(slot),
-                EmbedManager.INSTANCE.backgroundSpanRows(slot - 1) > 0);
-        // ponytail: publish the chatpatches-modded chatBottom so prepare() anchors the GIF to the
-        // same bottom as the fill; one frame behind on the very first frame, then constant.
-        EmbedManager.INSTANCE.setChatBottomLocal(chatBottom);
-        args.set(1, y[0]);
-        args.set(3, y[1]);
+    // ponytail: background fill shift removed — chat_heads handles x2 modification independently.
+    // Keeping a no-op WrapOperation here preserves the mixin hook point without crashing on 26.3
+    // where fill() lives inside a lambda, not directly in extractRenderState.
+    @WrapOperation(method = "lambda$extractRenderState$1(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V"))
+    private static void shiftBackground(ChatComponent.ChatGraphicsAccess access, int x0, int y0, int x1, int y1,
+                                        int color, Operation<Void> original) {
+        original.apply(access, x0, y0, x1, y1, color);
     }
 
     private void drainHideRequests() {
