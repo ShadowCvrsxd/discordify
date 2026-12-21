@@ -134,8 +134,8 @@ public abstract class ChatComponentMixin {
 
     // ponytail: cooperate with chat_heads' @ModifyArg(index=2) on x2 — shift only y1/y2 so both
     // mods' edits to the same fill() call survive. Higher mixin priority runs this handler last.
-    @ModifyArgs(method = "extractRenderState", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V"), expect = 1)
+    @ModifyArgs(method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V"))
     private static void shiftBackground(Args args, int chatBottom, int entryHeight,
                                         ChatComponent.ChatGraphicsAccess access, int width, float opacity,
                                         GuiMessage.Line line, int slot, float textBackgroundOpacity) {
