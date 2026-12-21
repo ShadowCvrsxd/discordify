@@ -110,7 +110,7 @@ public abstract class ChatComponentMixin {
     }
 
     @Inject(method = "addPlayerMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("RETURN"))
-    private void onAddMessage(Component message, CallbackInfo ci) {
+    private void onAddMessage(Component message, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
         captureNewest();
     }
 
