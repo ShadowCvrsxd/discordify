@@ -68,8 +68,36 @@ class ResourceDetectorTest {
         List<ResourceMatch> found = ResourceDetector.findResources(message(
                 "https://tenor.com/view/funny-cat-gif-1234567890"));
         assertEquals(1, found.size());
-        assertEquals("https://media.tenor.com/1234567890/max.gif", found.get(0).mediaUrl());
-        assertTrue(found.get(0).kind() == ResourceKind.GIF);
+        assertEquals(ResourceKind.PAGE, found.get(0).kind());
+        assertEquals("https://tenor.com/view/funny-cat-gif-1234567890", found.get(0).mediaUrl());
+        assertEquals("https://tenor.com/view/funny-cat-gif-1234567890", found.get(0).originalUrl());
+    }
+
+    @Test
+    void discordCdnGifIsGif() {
+        List<ResourceMatch> found = ResourceDetector.findResources(message(
+                "https://cdn.discordapp.com/attachments/1/2/file.gif"));
+        assertEquals(1, found.size());
+        assertEquals(ResourceKind.GIF, found.get(0).kind());
+        assertEquals("https://cdn.discordapp.com/attachments/1/2/file.gif", found.get(0).mediaUrl());
+    }
+
+    @Test
+    void discordCdnWebpIsGif() {
+        List<ResourceMatch> found = ResourceDetector.findResources(message(
+                "https://cdn.discordapp.com/attachments/1/2/file.webp"));
+        assertEquals(1, found.size());
+        assertEquals(ResourceKind.GIF, found.get(0).kind());
+        assertEquals("https://cdn.discordapp.com/attachments/1/2/file.webp", found.get(0).mediaUrl());
+    }
+
+    @Test
+    void discordNetMp4IsGif() {
+        List<ResourceMatch> found = ResourceDetector.findResources(message(
+                "https://media.discordapp.net/attachments/1/2/file.mp4"));
+        assertEquals(1, found.size());
+        assertEquals(ResourceKind.GIF, found.get(0).kind());
+        assertEquals("https://media.discordapp.net/attachments/1/2/file.mp4", found.get(0).mediaUrl());
     }
 
     @Test

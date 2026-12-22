@@ -86,7 +86,9 @@ public final class ResourceDetector {
         if (host.endsWith("tenor.com")) {
             Matcher tenor = TENOR.matcher(url);
             if (tenor.find()) {
-                return match(ResourceKind.GIF, "https://media.tenor.com/" + tenor.group(1) + "/max.gif", url);
+                // ponytail: tenor changed media URL format; treat share link as PAGE so the
+                // downloader resolves the real media1.tenor.com URL from the view page HTML.
+                return match(ResourceKind.PAGE, url, url);
             }
         }
         if (host.equals("giphy.com") || host.equals("www.giphy.com")) {
@@ -95,7 +97,17 @@ public final class ResourceDetector {
                 return match(ResourceKind.GIF, "https://media.giphy.com/media/" + id.group(1) + "/giphy.gif", url);
             }
         }
-
+        // Discord CDN hosts serve media directly; sniff extension for GIF kind
+        if (host.equals("cdn.discordapp.com") || host.equals("media.discordapp.net")) {
+            String p = rest.substring(authorityEnd);
+            int q = p.indexOf('?');
+            if (q >= 0) p = p.substring(0, q);
+            int f = p.indexOf('#');
+            if (f >= 0) p = p.substring(0, f);
+            String lower = p.toLowerCase(Locale.ROOT);
+            if (lower.endsWith(".gif") || lower.endsWith(".webp") || lower.endsWith(".mp4"))
+                return match(ResourceKind.GIF, url, url);
+        }
         // Extension sniff
         String path = rest.substring(authorityEnd);
         int query = path.indexOf('?');
@@ -320,7 +332,9 @@ public final class ResourceDetector {
         if (host.endsWith("tenor.com")) {
             Matcher tenor = TENOR.matcher(url);
             if (tenor.find()) {
-                return match(ResourceKind.GIF, "https://media.tenor.com/" + tenor.group(1) + "/max.gif", url);
+                // ponytail: tenor changed media URL format; treat share link as PAGE so the
+                // downloader resolves the real media1.tenor.com URL from the view page HTML.
+                return match(ResourceKind.PAGE, url, url);
             }
         }
         if (host.equals("giphy.com") || host.equals("www.giphy.com")) {
@@ -329,7 +343,12 @@ public final class ResourceDetector {
                 return match(ResourceKind.GIF, "https://media.giphy.com/media/" + id.group(1) + "/giphy.gif", url);
             }
         }
-
+        // Discord CDN hosts serve media directly; sniff extension for GIF kind
+        if (host.equals("cdn.discordapp.com") || host.equals("media.discordapp.net")) {
+            String lower = path.toLowerCase(Locale.ROOT);
+            if (lower.endsWith(".gif") || lower.endsWith(".webp") || lower.endsWith(".mp4"))
+                return match(ResourceKind.GIF, url, url);
+        }
         String lower = path.toLowerCase(Locale.ROOT);
         for (String skip : SKIP_EXTENSIONS) {
             if (lower.endsWith(skip)) return Optional.empty();

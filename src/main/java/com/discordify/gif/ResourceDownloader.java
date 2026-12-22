@@ -34,6 +34,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -243,10 +244,13 @@ public final class ResourceDownloader {
     }
 
     static boolean shouldResolve(ResourceMatch match) {
-        return match.kind() != ResourceKind.PAGE || ResourceDetector.klipySlug(match.mediaUrl()) != null;
+        if (match.kind() != ResourceKind.PAGE) return true;
+        String media = match.mediaUrl();
+        return ResourceDetector.klipySlug(media) != null || isTenorShareUrl(media);
     }
 
     private Resolved resolveCandidate(String url, Path gameDir, long deadline) throws IOException, InterruptedException {
+        if (isTenorShareUrl(url)) return resolveTenorShare(url, gameDir, deadline);
         String slug = ResourceDetector.klipySlug(url);
         if (slug != null) return resolveKlipyShare(url, slug, gameDir, deadline);
         byte[] cached = readCache(gameDir, url);
@@ -309,6 +313,55 @@ public final class ResourceDownloader {
 
     private static JsonElement child(JsonElement node, String name) {
         return node != null && node.isJsonObject() ? node.getAsJsonObject().get(name) : null;
+    }
+    // ponytail: regex over HTML keeps this dependency-free; og:image/twitter:image carry the real
+    // media1.tenor.com URL once the view page is fetched.
+    static String tenorMediaUrl(String html) {
+        if (html == null) return null;
+        Matcher m = Pattern.compile(
+                "<meta[^>]+property=[\"']og:image[\"'][^>]+content=[\"']([^\"']+)[\"']").matcher(html);
+        if (m.find()) return m.group(1);
+        m = Pattern.compile("<meta[^>]+name=[\"']twitter:image[\"'][^>]+content=[\"']([^\"']+)[\"']").matcher(html);
+        if (m.find()) return m.group(1);
+        return null;
+    }
+    static boolean isTenorShareUrl(String url) {
+        if (url == null) return false;
+        try {
+            URI uri = URI.create(url);
+            String host = uri.getHost();
+            if (host == null) return false;
+            host = host.toLowerCase(Locale.ROOT);
+            if (!host.endsWith("tenor.com")) return false;
+            // ponytail: only share pages resolve via HTML; media1.tenor.com/* media URLs must
+            // not match or resolveTenorShare recurses forever on the fetched media URL.
+            String path = uri.getPath();
+            return path != null && path.contains("/view/");
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+    private Resolved resolveTenorShare(String shareUrl, Path gameDir, long deadline)
+            throws InterruptedException {
+        try {
+            SafeResponse page = safeFetch(shareUrl, deadline, MAX_TEXT_BYTES);
+            byte[] body = page.body();
+            if (body == null || page.status() < 200 || page.status() >= 300) {
+                LOGGER.warn("Discordify: tenor share status {} for {}", page.status(),
+                        safeUrl(shareUrl));
+                return null;
+            }
+            String mediaUrl = tenorMediaUrl(new String(body, StandardCharsets.UTF_8));
+            if (mediaUrl == null) {
+                LOGGER.warn("Discordify: no tenor media URL for {}", safeUrl(shareUrl));
+                return null;
+            }
+            return resolveCandidate(mediaUrl, gameDir, deadline);
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("Discordify: failed to resolve tenor share {}: {}", safeUrl(shareUrl),
+                    e.toString());
+            return null;
+        }
     }
 
     private static String absoluteHttps(JsonElement node) {

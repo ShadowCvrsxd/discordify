@@ -237,6 +237,43 @@ class ResourceDownloaderTest {
                 "https://api.klipy.com/api/v1/some-test-key/gifs/items?slugs=x"));
     }
 
+    @Test
+    void tenorMediaUrlParsesOgImage() {
+        String html = "<html><head><meta property=\"og:image\" content=\"https://media1.tenor.com/m/abc/otag.gif\"></head></html>";
+        assertEquals("https://media1.tenor.com/m/abc/otag.gif", ResourceDownloader.tenorMediaUrl(html));
+    }
+
+    @Test
+    void tenorMediaUrlParsesTwitterImage() {
+        String html = "<html><head><meta name=\"twitter:image\" content=\"https://media2.tenor.com/m/def/otag.gif\"></head></html>";
+        assertEquals("https://media2.tenor.com/m/def/otag.gif", ResourceDownloader.tenorMediaUrl(html));
+    }
+
+    @Test
+    void tenorMediaUrlReturnsNullWhenNoImageMeta() {
+        assertNull(ResourceDownloader.tenorMediaUrl("<html><body>no image</body></html>"));
+        assertNull(ResourceDownloader.tenorMediaUrl("not html"));
+        assertNull(ResourceDownloader.tenorMediaUrl(null));
+    }
+
+    @Test
+    void isTenorShareUrlDetectsTenorHosts() {
+        assertTrue(ResourceDownloader.isTenorShareUrl("https://tenor.com/view/funny-cat-gif-1234567890"));
+        assertTrue(ResourceDownloader.isTenorShareUrl("https://www.tenor.com/view/x-gif-1234567890"));
+        assertFalse(ResourceDownloader.isTenorShareUrl("https://media1.tenor.com/m/abc/otag.gif"));
+        assertFalse(ResourceDownloader.isTenorShareUrl("https://cdn.discordapp.com/a.gif"));
+        assertFalse(ResourceDownloader.isTenorShareUrl("https://example.com/"));
+        assertFalse(ResourceDownloader.isTenorShareUrl(null));
+        assertFalse(ResourceDownloader.isTenorShareUrl(""));
+    }
+
+    @Test
+    void shouldResolveAllowsTenorSharePage() {
+        String tenor = "https://tenor.com/view/funny-cat-gif-1234567890";
+        ResourceMatch tenorPage = new ResourceMatch(ResourceKind.PAGE, tenor, tenor, 0, 0);
+        assertTrue(ResourceDownloader.shouldResolve(tenorPage));
+    }
+
     private static final Path SOURCE =
             Path.of("src", "main", "java", "com", "discordify", "gif", "ResourceDownloader.java");
 
@@ -246,7 +283,10 @@ class ResourceDownloaderTest {
             "Discordify: failed to embed resource {}: {}",
             "Discordify: klipy items API status {} for {}",
             "Discordify: no klipy media URL for {}",
-            "Discordify: failed to resolve klipy share {}: {}"
+            "Discordify: failed to resolve klipy share {}: {}",
+            "Discordify: tenor share status {} for {}",
+            "Discordify: no tenor media URL for {}",
+            "Discordify: failed to resolve tenor share {}: {}"
         };
         for (String line : src.split("\\R")) {
             if (line.contains("KLIPY_KEY") && line.contains("LOGGER.")) return false;
