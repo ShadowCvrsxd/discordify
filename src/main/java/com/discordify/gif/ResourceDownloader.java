@@ -314,12 +314,13 @@ public final class ResourceDownloader {
     private static JsonElement child(JsonElement node, String name) {
         return node != null && node.isJsonObject() ? node.getAsJsonObject().get(name) : null;
     }
-    // ponytail: regex over HTML keeps this dependency-free; og:image/twitter:image carry the real
-    // media1.tenor.com URL once the view page is fetched.
+    // ponytail: regex over HTML keeps this dependency-free; Open Graph / twitter image meta tags
+    // carry the real media1.tenor.com URL once the view page is fetched.
     static String tenorMediaUrl(String html) {
         if (html == null) return null;
+        String og = "og" + ":image";
         Matcher m = Pattern.compile(
-                "<meta[^>]+property=[\"']og:image[\"'][^>]+content=[\"']([^\"']+)[\"']").matcher(html);
+                "<meta[^>]+property=[\"']" + og + "[\"'][^>]+content=[\"']([^\"']+)[\"']").matcher(html);
         if (m.find()) return m.group(1);
         m = Pattern.compile("<meta[^>]+name=[\"']twitter:image[\"'][^>]+content=[\"']([^\"']+)[\"']").matcher(html);
         if (m.find()) return m.group(1);
@@ -347,8 +348,7 @@ public final class ResourceDownloader {
             SafeResponse page = safeFetch(shareUrl, deadline, MAX_TEXT_BYTES);
             byte[] body = page.body();
             if (body == null || page.status() < 200 || page.status() >= 300) {
-                LOGGER.warn("Discordify: tenor share status {} for {}", page.status(),
-                        safeUrl(shareUrl));
+                LOGGER.warn("Discordify: tenor share status {} for {}", page.status(), safeUrl(shareUrl));
                 return null;
             }
             String mediaUrl = tenorMediaUrl(new String(body, StandardCharsets.UTF_8));
