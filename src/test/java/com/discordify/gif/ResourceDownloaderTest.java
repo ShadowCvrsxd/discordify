@@ -125,10 +125,15 @@ class ResourceDownloaderTest {
     @Test
     void acceptsOctetStreamForGifMagic() throws IOException {
         ResourceDownloader.validateResponse(200, "application/octet-stream", ResourceKind.GIF);
+        ResourceDownloader.validateResponse(200, "image/webp", ResourceKind.GIF);
         assertThrows(IOException.class, () -> ResourceDownloader.validateResponse(200, "text/html"));
+        assertThrows(IOException.class,
+                () -> ResourceDownloader.validateResponse(200, "text/html", ResourceKind.GIF));
         assertThrows(IOException.class, () -> ResourceDownloader.validateResponse(404, "image/gif"));
         assertThrows(IOException.class,
                 () -> ResourceDownloader.validateResponse(200, "text/html", ResourceKind.IMAGE));
+        assertThrows(IOException.class,
+                () -> ResourceDownloader.validateResponse(200, "video/mp4", ResourceKind.IMAGE));
         ResourceDownloader.validateResponse(200, "image/png", ResourceKind.IMAGE);
         ResourceDownloader.validateResponse(200, "text/html", ResourceKind.PAGE);
     }

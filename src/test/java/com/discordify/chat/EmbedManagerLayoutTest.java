@@ -139,6 +139,52 @@ class EmbedManagerLayoutTest {
     }
 
     @Test
+    void fitGifSizePreservesAspectRatioOnWidthClamp() {
+        int[] size = EmbedManager.fitGifSize(480, 270, 90, 100, 90);
+        assertEquals(100, size[0], "width clamped to availW");
+        assertEquals(56, size[1], "height follows 480:270 ratio");
+    }
+
+    @Test
+    void fitGifSizeNeverExceedsBoundsMinOneDegenerate() {
+        assertEquals(100, EmbedManager.fitGifSize(480, 270, 90, 100, 90)[0],
+                "width never exceeds availW");
+        int[] overHeight = EmbedManager.fitGifSize(40, 400, 90, 100, 90);
+        assertTrue(overHeight[1] <= 90, "height never exceeds maxH");
+        int[] degenerate = EmbedManager.fitGifSize(0, 270, 90, 100, 90);
+        assertEquals(100, degenerate[0]);
+        assertEquals(90, degenerate[1]);
+        int[] degenerateH = EmbedManager.fitGifSize(480, 0, 90, 100, 90);
+        assertEquals(100, degenerateH[0]);
+        assertEquals(90, degenerateH[1]);
+    }
+
+    @Test
+    void fitGifSizeNeverUpscalesBeyondOne() {
+        int[] size = EmbedManager.fitGifSize(64, 64, 90, 300, 90);
+        assertEquals(64, size[0]);
+        assertEquals(64, size[1]);
+    }
+
+    @Test
+    void embedTopYFirstPendingEqualsShiftedRowBottomStacksForSecond() {
+        int lineHeight = 10;
+        int chatBottomLocal = 400;
+        int[] shift = EmbedManager.buildCumulativeShift(6, Map.of(1, 3));
+        int slot = 1;
+        int reserve = EmbedManager.backgroundSpan(shift, slot);
+        assertEquals(3, reserve);
+
+        int firstTop = EmbedManager.embedTopY(slot, shift[slot], 0, lineHeight, chatBottomLocal);
+        assertEquals(chatBottomLocal - 4 * lineHeight, firstTop);
+        int firstBottom = firstTop + reserve * lineHeight;
+        assertEquals(chatBottomLocal - slot * lineHeight, firstBottom);
+
+        int secondTop = EmbedManager.embedTopY(slot, shift[slot], reserve, lineHeight, chatBottomLocal);
+        assertEquals(chatBottomLocal - slot * lineHeight, secondTop);
+    }
+
+    @Test
     void lineIsStaleOnlyAfterBeingUndrawnForTwoTicks() {
         Integer lastSeen = 100;
         assertFalse(EmbedManager.isStaleLine(100, null));

@@ -518,14 +518,10 @@ public final class ResourceDownloader {
         }
         String type = contentType.toLowerCase(Locale.ROOT);
         switch (kind) {
-            case GIF -> {
-                if (!type.contains("image/gif") && !type.contains("application/octet-stream")
+            case GIF, IMAGE -> {
+                // ponytail: sniffKind/isGif already proved GIF8 magic; CDNs may mislabel image bytes.
+                if (!type.startsWith("image/") && !type.contains("application/octet-stream")
                         && !type.contains("binary/octet-stream")) {
-                    throw new IOException("Content-Type is not image/gif: " + contentType);
-                }
-            }
-            case IMAGE -> {
-                if (!type.startsWith("image/") && !type.contains("application/octet-stream")) {
                     throw new IOException("Content-Type is not an image: " + contentType);
                 }
             }

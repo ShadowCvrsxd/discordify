@@ -116,6 +116,46 @@ class EmbedManagerAsyncDecodeTest {
         // Idempotent per-embed hide flag guards the hide in prepare()
         assertTrue(idempotentHideFlagWired(src),
                 "prepare() must guard hide with an idempotent per-embed flag (e.g., embed.hideQueued)");
+
+        // Guard must NOT exclude PAGE: Tenor PAGE queues hide at Draw site too, not in onMessage
+        int prepare = src.indexOf("public void prepare(");
+        int prepareEnd = src.indexOf("public void draw(", prepare);
+        int hideCall = src.indexOf("queueHide(", prepare);
+        assertTrue(hideCall >= 0 && hideCall < prepareEnd,
+                "prepare() must queue hide at Draw site");
+        assertFalse(src.substring(prepare, hideCall).contains("originalKind != ResourceKind.PAGE"),
+                "prepare hide guard must not exclude PAGE kind");
+    }
+
+    @Test
+    void nonKlipyPageQueuesHideAtDrawNotBeforeDecode() throws IOException {
+        String src = Files.readString(SOURCE, StandardCharsets.UTF_8);
+        int onMessage = src.indexOf("public void onMessage");
+        int onMessageEnd = src.indexOf("public void queueHide", onMessage);
+        int resolved = src.indexOf("resolved != null && resolved.bytes() != null", onMessage);
+        int klipyGuard = src.indexOf("ResourceDetector.klipySlug", resolved);
+        int earlyHide = src.indexOf("queueHide(", resolved);
+
+        // klipy PAGE hides early in onMessage, but only under klipySlug guard
+        assertTrue(klipyGuard >= 0 && earlyHide > klipyGuard && earlyHide < onMessageEnd,
+                "klipy PAGE early hide must be guarded by klipySlug");
+        // prepare() always has exactly one Draw-site hide
+        int prepare = src.indexOf("public void prepare(");
+        int prepareEnd = src.indexOf("public void draw(", prepare);
+        int hideCall = src.indexOf("queueHide(", prepare);
+        assertTrue(hideCall >= 0 && hideCall < prepareEnd,
+                "prepare() must queue hide at Draw site for every embed");
+    }
+
+    @Test
+    void klipyPageSetsHideQueuedWhenEarlyHideQueued() throws IOException {
+        String src = Files.readString(SOURCE, StandardCharsets.UTF_8);
+        int onMessage = src.indexOf("public void onMessage");
+        int onMessageEnd = src.indexOf("public void queueHide", onMessage);
+        int earlyHide = src.indexOf("queueHide(", onMessage);
+        int afterHide = src.indexOf("embed.hideQueued = true;", earlyHide);
+        assertTrue(afterHide > earlyHide && afterHide < onMessageEnd,
+                "onMessage must set embed.hideQueued = true right after the klipy PAGE early queueHide");
     }
 
     @Test

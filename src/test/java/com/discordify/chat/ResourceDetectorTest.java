@@ -74,6 +74,17 @@ class ResourceDetectorTest {
     }
 
     @Test
+    void tenorPageUrlStaysVisibleUntilHideUrl() {
+        String url = "https://tenor.com/view/funny-cat-gif-1234567890";
+        Component message = Component.literal("see " + url);
+        List<ResourceMatch> found = ResourceDetector.findResources(message);
+        assertEquals(1, found.size());
+        assertEquals(ResourceKind.PAGE, found.get(0).kind());
+        assertTrue(ResourceDetector.stripRanges(found, message.getString()).isEmpty());
+        assertEquals("see ", ResourceDetector.hideUrl(message, found.get(0).originalUrl()).getString());
+    }
+
+    @Test
     void discordCdnGifIsGif() {
         List<ResourceMatch> found = ResourceDetector.findResources(message(
                 "https://cdn.discordapp.com/attachments/1/2/file.gif"));
@@ -83,21 +94,22 @@ class ResourceDetectorTest {
     }
 
     @Test
-    void discordCdnWebpIsGif() {
-        List<ResourceMatch> found = ResourceDetector.findResources(message(
-                "https://cdn.discordapp.com/attachments/1/2/file.webp"));
+    void discordCdnWebpIsImage() {
+        String url = "https://cdn.discordapp.com/attachments/1/2/file.webp";
+        List<ResourceMatch> found = ResourceDetector.findResources(message(url));
         assertEquals(1, found.size());
-        assertEquals(ResourceKind.GIF, found.get(0).kind());
-        assertEquals("https://cdn.discordapp.com/attachments/1/2/file.webp", found.get(0).mediaUrl());
+        assertEquals(ResourceKind.IMAGE, found.get(0).kind());
+        assertEquals(url, found.get(0).mediaUrl());
+        assertEquals(1, ResourceDetector.stripRanges(found, url).size());
     }
 
     @Test
-    void discordNetMp4IsGif() {
-        List<ResourceMatch> found = ResourceDetector.findResources(message(
-                "https://media.discordapp.net/attachments/1/2/file.mp4"));
-        assertEquals(1, found.size());
-        assertEquals(ResourceKind.GIF, found.get(0).kind());
-        assertEquals("https://media.discordapp.net/attachments/1/2/file.mp4", found.get(0).mediaUrl());
+    void discordNetMp4IsSkipped() {
+        String url = "https://media.discordapp.net/attachments/1/2/file.mp4";
+        assertTrue(ResourceDetector.findResources(message(url)).isEmpty());
+        assertTrue(ResourceDetector.findResourceUrls(message(url)).isEmpty());
+        assertTrue(ResourceDetector.stripRanges(ResourceDetector.findResources(message("see " + url)),
+                "see " + url).isEmpty());
     }
 
     @Test

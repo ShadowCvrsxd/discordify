@@ -97,7 +97,7 @@ public final class ResourceDetector {
                 return match(ResourceKind.GIF, "https://media.giphy.com/media/" + id.group(1) + "/giphy.gif", url);
             }
         }
-        // Discord CDN hosts serve media directly; sniff extension for GIF kind
+        // Discord CDN hosts serve media directly; sniff extension for GIF/IMAGE kind
         if (host.equals("cdn.discordapp.com") || host.equals("media.discordapp.net")) {
             String p = rest.substring(authorityEnd);
             int q = p.indexOf('?');
@@ -105,8 +105,9 @@ public final class ResourceDetector {
             int f = p.indexOf('#');
             if (f >= 0) p = p.substring(0, f);
             String lower = p.toLowerCase(Locale.ROOT);
-            if (lower.endsWith(".gif") || lower.endsWith(".webp") || lower.endsWith(".mp4"))
-                return match(ResourceKind.GIF, url, url);
+            // ponytail: .webp is a static embed; .mp4 falls through to SKIP_EXTENSIONS (no MP4 decoder)
+            if (lower.endsWith(".gif")) return match(ResourceKind.GIF, url, url);
+            if (lower.endsWith(".webp")) return match(ResourceKind.IMAGE, url, url);
         }
         // Extension sniff
         String path = rest.substring(authorityEnd);
@@ -343,11 +344,12 @@ public final class ResourceDetector {
                 return match(ResourceKind.GIF, "https://media.giphy.com/media/" + id.group(1) + "/giphy.gif", url);
             }
         }
-        // Discord CDN hosts serve media directly; sniff extension for GIF kind
+        // Discord CDN hosts serve media directly; sniff extension for GIF/IMAGE kind
         if (host.equals("cdn.discordapp.com") || host.equals("media.discordapp.net")) {
             String lower = path.toLowerCase(Locale.ROOT);
-            if (lower.endsWith(".gif") || lower.endsWith(".webp") || lower.endsWith(".mp4"))
-                return match(ResourceKind.GIF, url, url);
+            // ponytail: .webp is a static embed; .mp4 falls through to SKIP_EXTENSIONS (no MP4 decoder)
+            if (lower.endsWith(".gif")) return match(ResourceKind.GIF, url, url);
+            if (lower.endsWith(".webp")) return match(ResourceKind.IMAGE, url, url);
         }
         String lower = path.toLowerCase(Locale.ROOT);
         for (String skip : SKIP_EXTENSIONS) {

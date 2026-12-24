@@ -129,11 +129,13 @@ public final class EmbedManager {
                         }
                         try {
                             if (resolved != null && resolved.bytes() != null) {
-                                activeEmbeds.put(id, new Embed(addedTime, resolved.bytes(), resolved.kind(),
-                                        match.kind(), match.originalUrl(), prefix, urlWidth));
+                                Embed embed = new Embed(addedTime, resolved.bytes(), resolved.kind(),
+                                        match.kind(), match.originalUrl(), prefix, urlWidth);
+                                activeEmbeds.put(id, embed);
                                 if (match.kind() == ResourceKind.PAGE
                                         && ResourceDetector.klipySlug(match.originalUrl()) != null) {
                                     queueHide(addedTime, match.originalUrl());
+                                    embed.hideQueued = true;
                                 }
                             }
                         } finally {
@@ -225,6 +227,18 @@ public final class EmbedManager {
     static int drawWidth(int frameW, int frameH, int drawH, int availW) {
         if (frameH <= 0) return Math.max(1, availW);
         return Math.max(1, Math.min(availW, (int) Math.round(frameW * (drawH / (double) frameH))));
+    }
+
+    // ponytail: uniform scale fits GIF within target height / available width / max height,
+    // never upscales beyond 1.0 and keeps gifH * guiScale <= drawRows * lineScreenHeight.
+    static int[] fitGifSize(int frameW, int frameH, int targetH, int availW, int maxH) {
+        if (frameW <= 0 || frameH <= 0) return new int[]{Math.max(1, availW),
+                Math.max(1, Math.min(targetH, maxH))};
+        double s = Math.min(1.0, Math.min(availW / (double) frameW,
+                Math.min(targetH / (double) frameH, maxH / (double) frameH)));
+        int w = Math.max(1, Math.min(availW, (int) Math.round(frameW * s)));
+        int h = Math.max(1, Math.min(maxH, (int) Math.round(frameH * s)));
+        return new int[]{w, h};
     }
 
     // ponytail: flush with the chat left margin (the `<` of the nickname), not the URL column.
@@ -463,15 +477,19 @@ public final class EmbedManager {
                 // ponytail: mirror shiftBackground's neighborBelow so the upper GIF stays inside its
                 // background strip instead of spilling onto the chat row below.
                 boolean neighborBelow = backgroundSpan(cumulativeShift, p.slot() - 1) > 0;
-                int gifH = Math.max(1, (int) Math.round(
-                        gifDrawRows(p.reserve(), neighborBelow) * p.lineHeight() * p.scale()));
+                int drawRows = gifDrawRows(p.reserve(), neighborBelow);
+                int targetH = Math.max(1, (int) Math.round(drawRows * p.lineHeight() * p.scale()));
+                int maxH = Math.max(1, (int) Math.floor(drawRows * p.lineHeight()));
                 int gifX = gifLeftX(p.lineLocalX(), p.scale(), true);
                 int availWGui = Math.max(1, (int) Math.round(p.availWScreen() / p.guiScale()));
-                int gifW = drawWidth(p.player().getFrameWidth(), p.player().getFrameHeight(), gifH, availWGui);
+                int[] size = fitGifSize(p.player().getFrameWidth(), p.player().getFrameHeight(), targetH,
+                        availWGui, maxH);
+                int gifW = size[0];
+                int gifH = size[1];
                 if (p.reserve() == 0) continue;
                 pendingDraws.add(new Draw(p.player(), p.addedTime(), gifX, gifY, gifW, gifH));
                 Embed target = p.embed();
-                if (!target.hideQueued && target.originalKind != ResourceKind.PAGE) {
+                if (!target.hideQueued) {
                     queueHide(target.addedTime, target.originalUrl);
                     target.hideQueued = true;
                 }
