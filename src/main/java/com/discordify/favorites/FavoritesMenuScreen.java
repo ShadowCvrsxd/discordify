@@ -58,9 +58,7 @@ public class FavoritesMenuScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal(display), button -> {
                 onInsert.accept(url);
                 Minecraft.getInstance().setScreen(null);
-            }).bounds(rowX, y, 280, ROW_HEIGHT)
-                    .withTooltip(Component.literal(url))
-                    .build());
+            }).bounds(rowX, y, 280, ROW_HEIGHT).build());
             // remove button: delete from storage and rebuild
             addRenderableWidget(Button.builder(Component.literal("×"), button -> {
                 if (storage != null) {
@@ -75,10 +73,10 @@ public class FavoritesMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        drawCenteredString(guiGraphics, this.font, this.title, this.width / 2, TOP_PADDING - 14, 0xFFFFFF);
+        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        this.font.drawCenteredString(guiGraphics, this.title, this.width / 2, TOP_PADDING - 14, 0xFFFFFF);
         if (urls.isEmpty()) {
-            drawCenteredString(guiGraphics, this.font, Component.literal("No favorites yet."),
+            this.font.drawCenteredString(guiGraphics, Component.literal("No favorites yet."),
                     this.width / 2, this.height / 2, 0x808080);
         }
         super.render(guiGraphics, mouseX, mouseY, partialTick);
