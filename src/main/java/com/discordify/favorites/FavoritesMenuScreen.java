@@ -74,9 +74,9 @@ public class FavoritesMenuScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        this.font.drawCenteredString(guiGraphics, this.title, this.width / 2, TOP_PADDING - 14, 0xFFFFFF);
+        this.font.drawCenteredString(guiGraphics, this.title.getString(), this.width / 2, TOP_PADDING - 14, 0xFFFFFF);
         if (urls.isEmpty()) {
-            this.font.drawCenteredString(guiGraphics, Component.literal("No favorites yet."),
+            this.font.drawCenteredString(guiGraphics, "No favorites yet.",
                     this.width / 2, this.height / 2, 0x808080);
         }
         super.render(guiGraphics, mouseX, mouseY, partialTick);
