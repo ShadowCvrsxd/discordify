@@ -4,7 +4,7 @@ import com.discordify.favorites.FavoritesMenuScreen;
 import com.discordify.favorites.FavoritesStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,7 +26,7 @@ public abstract class ChatScreenMixin {
 
     private static FavoritesStorage storage;
 
-    static void setStorage(FavoritesStorage favoritesStorage) {
+    public static void setStorage(FavoritesStorage favoritesStorage) {
         storage = favoritesStorage;
     }
 
