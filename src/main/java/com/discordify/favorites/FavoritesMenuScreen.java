@@ -76,11 +76,11 @@ public class FavoritesMenuScreen extends Screen {
         this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         String title = this.title.getString();
         int titleWidth = this.font.width(title);
-        this.font.drawString(guiGraphics, title, (this.width - titleWidth) / 2.0F, TOP_PADDING - 14, 0xFFFFFF);
+        guiGraphics.drawString(this.font, title, (this.width - titleWidth) / 2.0F, TOP_PADDING - 14, 0xFFFFFF);
         if (urls.isEmpty()) {
             String empty = "No favorites yet.";
             int emptyWidth = this.font.width(empty);
-            this.font.drawString(guiGraphics, empty, (this.width - emptyWidth) / 2.0F, this.height / 2, 0x808080);
+            guiGraphics.drawString(this.font, empty, (this.width - emptyWidth) / 2.0F, this.height / 2, 0x808080);
         }
         super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
