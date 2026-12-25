@@ -15,14 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin extends Screen {
-    @Shadow private Object chatField;
-
     public ChatScreenMixin(Component title) {
         super(title);
     }
 
     private static FavoritesStorage storage;
-    private static Object storedChatField;
 
     public static void setStorage(FavoritesStorage favoritesStorage) {
         storage = favoritesStorage;
@@ -31,25 +28,41 @@ public abstract class ChatScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {
         if (storage == null) return;
-        storedChatField = chatField;
+        Object field = resolveChatField(this);
         int buttonWidth = 100;
         int buttonHeight = 20;
         Button favorites = Button.builder(
                 Component.literal("Favorites"),
                 b -> {
                     Minecraft.getInstance().setScreen(new FavoritesMenuScreen(url -> {
-                        try {
-                            java.lang.reflect.Method setValue =
-                                    storedChatField.getClass().getMethod("setValue", String.class);
-                            setValue.invoke(storedChatField, url);
-                        } catch (Exception e) {
-                            // field type may vary by mapping set — best effort
-                        }
+                        setValue(field, url);
                         Minecraft.getInstance().setScreen(null);
                     }, storage));
                 })
                 .bounds(width - buttonWidth - 8, height - buttonHeight - 8, buttonWidth, buttonHeight)
                 .build();
         addRenderableWidget(favorites);
+    }
+
+    private static Object resolveChatField(ChatScreen screen) {
+        String[] names = {"chatField", "input", "editBox", "messageInput", "chatInput"};
+        for (String name : names) {
+            try {
+                java.lang.reflect.Field f = ChatScreen.class.getDeclaredField(name);
+                f.setAccessible(true);
+                return f.get(screen);
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
+
+    private static void setValue(Object field, String url) {
+        if (field == null) return;
+        try {
+            java.lang.reflect.Method m = field.getClass().getMethod("setValue", String.class);
+            m.invoke(field, url);
+        } catch (Exception ignored) {
+        }
     }
 }

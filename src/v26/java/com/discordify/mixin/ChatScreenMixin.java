@@ -14,24 +14,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Adds a "Favorites" button to the chat screen. Clicking it opens the
- * {@link FavoritesMenuScreen}; selecting a row inserts the URL into the chat
- * input field without an extra leading space.
- * <p>
- * MC 26.3 (Yarn mappings): chat input field is {@code input}; closing uses
- * {@link Minecraft#getInstance()#setScreenAndShow}. {@code width}, {@code height},
- * and {@code addRenderableWidget} are {@code @Shadow}ed.
- */
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin extends Screen {
-    @Shadow private EditBox input;
-
     public ChatScreenMixin(Component title) {
         super(title);
     }
 
     private static FavoritesStorage storage;
+    private static Object storedChatField;
 
     public static void setStorage(FavoritesStorage favoritesStorage) {
         storage = favoritesStorage;
@@ -40,18 +30,41 @@ public abstract class ChatScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {
         if (storage == null) return;
+        storedChatField = resolveChatField(this);
         int buttonWidth = 100;
         int buttonHeight = 20;
         Button favorites = Button.builder(
                 Component.literal("Favorites"),
                 b -> {
                     Minecraft.getInstance().setScreenAndShow(new FavoritesMenuScreen(url -> {
-                        input.setValue(url);
+                        setValue(storedChatField, url);
                         Minecraft.getInstance().setScreenAndShow(null);
                     }, storage));
                 })
                 .bounds(width - buttonWidth - 8, height - buttonHeight - 8, buttonWidth, buttonHeight)
                 .build();
         addRenderableWidget(favorites);
+    }
+
+    private static Object resolveChatField(ChatScreen screen) {
+        String[] names = {"chatField", "input", "editBox", "messageInput", "chatInput"};
+        for (String name : names) {
+            try {
+                java.lang.reflect.Field f = ChatScreen.class.getDeclaredField(name);
+                f.setAccessible(true);
+                return f.get(screen);
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
+
+    private static void setValue(Object field, String url) {
+        if (field == null) return;
+        try {
+            java.lang.reflect.Method m = field.getClass().getMethod("setValue", String.class);
+            m.invoke(field, url);
+        } catch (Exception ignored) {
+        }
     }
 }
