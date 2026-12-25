@@ -88,7 +88,7 @@ if (project.gradle.ext.isV26) {
             ]
             classes.each { cls ->
                 def out = new ByteArrayOutputStream()
-                def res = exec {
+                def res = project.exec {
                     ignoreExitValue = true
                     commandLine 'javap', '-p', '-cp', cp, cls
                     standardOutput = out
