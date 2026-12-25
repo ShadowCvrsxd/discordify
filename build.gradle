@@ -98,7 +98,7 @@ if (project.gradle.ext.isV26) {
                 proc.inputStream.withCloseable { it.transferTo(out) }
                 def exit = proc.waitFor()
                 def lines = out.toString().readLines()
-                if (filter) lines = lines.grep(filter)
+                if (filter) lines = lines.findAll { it =~ filter }
                 println "=== javap ${cls} (exit ${exit}) ==="
                 println lines.join('\n')
             }
