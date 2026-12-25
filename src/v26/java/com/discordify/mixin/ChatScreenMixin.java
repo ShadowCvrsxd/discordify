@@ -4,7 +4,7 @@ import com.discordify.favorites.FavoritesMenuScreen;
 import com.discordify.favorites.FavoritesStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@link FavoritesMenuScreen}; selecting a row inserts the URL into the chat
  * input field without an extra leading space.
  * <p>
- * MC 26.3 (Yarn mappings): chat input field is {@code chatInput}; closing uses
+ * MC 26.3 (Yarn mappings): chat input field is {@code input}; closing uses
  * {@link Minecraft#getInstance()#setScreenAndShow}. {@code width}, {@code height},
  * and {@code addRenderableWidget} are {@code @Shadow}ed.
  */
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
-    @Shadow private TextFieldWidget chatInput;
+    @Shadow private EditBox input;
     @Shadow private int width;
     @Shadow private int height;
     @Shadow public abstract boolean addRenderableWidget(Button button);
@@ -44,7 +44,7 @@ public abstract class ChatScreenMixin {
                 Component.literal("Favorites"),
                 b -> {
                     Minecraft.getInstance().setScreen(new FavoritesMenuScreen(url -> {
-                        chatInput.setValue(url);
+                        input.setValue(url);
                         Minecraft.getInstance().setScreenAndShow(null);
                     }, storage));
                 })

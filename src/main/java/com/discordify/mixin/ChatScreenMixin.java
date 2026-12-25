@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
-    @Shadow private TextFieldWidget chatInput;
+    @Shadow private TextFieldWidget chatField;
     @Shadow private int width;
     @Shadow private int height;
     @Shadow public abstract boolean addRenderableWidget(Button button);
@@ -35,7 +35,7 @@ public abstract class ChatScreenMixin {
                 Component.literal("Favorites"),
                 b -> {
                     Minecraft.getInstance().setScreen(new FavoritesMenuScreen(url -> {
-                        chatInput.setValue(url);
+                        chatField.setValue(url);
                         Minecraft.getInstance().setScreen(null);
                     }, storage));
                 })
