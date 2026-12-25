@@ -17,7 +17,8 @@ class MixinConfigTest {
     private static final String MIXIN_DESC = "L" + Mixin.class.getName().replace('.', '/') + ";";
     private static final Map<String, String> TARGETS = Map.of(
             "ChatComponentMixin", "net.minecraft.client.gui.components.ChatComponent",
-            "ChatLineMixin", "net.minecraft.client.gui.components.ChatComponent$1");
+            "ChatLineMixin", "net.minecraft.client.gui.components.ChatComponent$1",
+            "ChatScreenMixin", "net.minecraft.client.gui.screens.ChatScreen");
 
     @Test
     void everyDeclaredMixinLoadsWithMixinAnnotationAndOnClasspathTarget() throws Exception {
