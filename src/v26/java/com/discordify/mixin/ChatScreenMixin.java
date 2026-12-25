@@ -27,6 +27,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ChatScreenMixin extends Screen {
     @Shadow private EditBox input;
 
+    public ChatScreenMixin(Component title) {
+        super(title);
+    }
+
     private static FavoritesStorage storage;
 
     public static void setStorage(FavoritesStorage favoritesStorage) {
