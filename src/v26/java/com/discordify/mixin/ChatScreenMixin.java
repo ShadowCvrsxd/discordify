@@ -29,7 +29,7 @@ public abstract class ChatScreenMixin {
     public int height;
 
     @Shadow
-    protected Object addRenderableWidget(Object widget);
+    protected abstract Object addRenderableWidget(Object widget);
 
     @Inject(method = "init", at = @At("TAIL"))
     private void addFavoritesButton(CallbackInfo ci) {
