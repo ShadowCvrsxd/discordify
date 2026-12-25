@@ -38,9 +38,6 @@ jobs:
           echo "Run ID: ${{ github.run_id }}"
           echo "Java ${{ matrix.java-version }} -> MC ${{ matrix.mc }}"
           ./gradlew build -Pmc=${{ matrix.mc }} --info 2>&1 | tee build.log
-      - name: Dump 26.3 GUI API signatures
-        if: matrix.mc == '26.3'
-        run: ./gradlew dumpV26Api -Pmc=26.3 --console=plain 2>&1 | tee dump-api.log
       - name: Test summary
         if: always()
         run: grep -h '<testsuite ' build/test-results/test/*.xml || true

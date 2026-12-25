@@ -73,51 +73,6 @@ if (project.gradle.ext.isV26) {
     sourceSets.main.java.srcDirs = ['src/v26/java', filteredMain]
     // both main resource files are fully overlaid by v26 - including both dirs duplicates them.
     sourceSets.main.resources.srcDirs = ['src/v26/resources']
-
-    // ponytail: temporary CI-only diagnostic; remove once 26.3 ChatScreenMixin/FavoritesMenuScreen are implemented.
-    tasks.register('dumpV26Api') {
-        doLast {
-            def cp = sourceSets.main.compileClasspath.asPath
-            def classes = [
-                'net.minecraft.client.gui.screens.ChatScreen': null,
-                'net.minecraft.client.gui.screens.Screen': null,
-                'net.minecraft.client.gui.components.Button': null,
-                'net.minecraft.client.gui.components.Button$Builder': null,
-                'net.minecraft.client.gui.Font': null,
-                'net.minecraft.client.gui.GuiGraphicsExtractor': null,
-                'net.minecraft.client.gui.components.EditBox': null,
-                'net.minecraft.client.Minecraft': ~/(getInstance|setScreen|gameDirectory|gameDir)/,
-                'net.minecraft.client.gui.components.Tooltip': ~/(create|Tooltip\()/,
-                'net.minecraft.client.gui.components.AbstractWidget': ~/(Tooltip|tooltip|setFocused)/
-            ]
-            classes.each { cls, filter ->
-                def out = new ByteArrayOutputStream()
-                def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
-                // ponytail: Gradle 9 removed Project.exec; ProcessBuilder with ignoreExitValue semantics.
-                def proc = new ProcessBuilder(javap, '-p', '-cp', cp, cls).redirectErrorStream(true).start()
-                proc.inputStream.withCloseable { it.transferTo(out) }
-                def exit = proc.waitFor()
-                def lines = out.toString().readLines()
-                if (filter) lines = lines.findAll { it =~ filter }
-                println "=== javap ${cls} (exit ${exit}) ==="
-                println lines.join('\n')
-            }
-            sourceSets.main.compileClasspath.files.findAll { it.isFile() && it.name.endsWith('.jar') }.each { jar ->
-                def z = new java.util.zip.ZipFile(jar)
-                try {
-                    def names = z.entries().toList().findAll {
-                        it.name.startsWith('net/minecraft/client/gui/components/') && it.name.endsWith('.class')
-                    }.collect { it.name }.sort()
-                    if (names) {
-                        println "=== javap components in ${jar.name} ==="
-                        names.each { println it }
-                    }
-                } finally {
-                    z.close()
-                }
-            }
-        }
-    }
 }
 
 loom {
