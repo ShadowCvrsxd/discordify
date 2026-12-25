@@ -4,8 +4,7 @@ import com.discordify.favorites.FavoritesMenuScreen;
 import com.discordify.favorites.FavoritesStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.RenderableWidget;
-import net.minecraft.client.gui.components.TextField;
+import net.minecraft.client.gui.TextField;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -15,21 +14,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Adds a "Favorites" button to the chat screen. Clicking it opens the
- * {@link FavoritesMenuScreen}; selecting a row inserts the URL into the chat
- * input field without an extra leading space.
- * <p>
- * MC 1.21.11 (Mojang mappings): chat input field is {@code chatInput}.
- */
 @Mixin(ChatScreen.class)
-public abstract class ChatScreenMixin {
+public abstract class ChatScreenMixin extends Screen {
     @Shadow private TextField chatInput;
-    @Shadow private boolean chatOpen;
-    @Shadow private int width;
-    @Shadow private int height;
-    @Shadow private void addRenderableWidget(RenderableWidget widget);
-    @Shadow private void setScreen(Screen screen);
+
+    protected ChatScreenMixin(Component title) {
+        super(title);
+    }
 
     private static FavoritesStorage storage;
 
@@ -50,8 +41,8 @@ public abstract class ChatScreenMixin {
                         Minecraft.getInstance().setScreen(null);
                     }, storage));
                 })
-                .bounds(width - buttonWidth - 8, height - buttonHeight - 8, buttonWidth, buttonHeight)
+                .bounds(this.width - buttonWidth - 8, this.height - buttonHeight - 8, buttonWidth, buttonHeight)
                 .build();
-        addRenderableWidget(favorites);
+        this.addRenderableWidget(favorites);
     }
 }
