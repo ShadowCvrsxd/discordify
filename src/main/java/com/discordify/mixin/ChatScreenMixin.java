@@ -5,7 +5,6 @@ import com.discordify.favorites.FavoritesStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,8 +14,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatScreen.class)
-public abstract class ChatScreenMixin extends Screen {
+public abstract class ChatScreenMixin {
     @Shadow private TextFieldWidget chatInput;
+    @Shadow private int width;
+    @Shadow private int height;
+    @Shadow public abstract boolean addRenderableWidget(Button button);
 
     private static FavoritesStorage storage;
 
