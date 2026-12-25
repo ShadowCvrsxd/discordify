@@ -49,6 +49,7 @@ public class FavoritesMenuScreen extends Screen {
         int buttonWidth = width - MARGIN * 2 - REMOVE_WIDTH - 4;
         var buttons = new java.util.ArrayList<Button>();
         for (int i = 0; i < urls.size(); i++) {
+            int rowIndex = i;
             String url = urls.get(i);
             String label = url.length() > 60 ? url.substring(0, 60) + "..." : url;
             Button row = Button.builder(
@@ -66,7 +67,7 @@ public class FavoritesMenuScreen extends Screen {
             Button remove = Button.builder(
                     Component.literal("×"),
                     b -> {
-                        storage.remove(i);
+                        storage.remove(rowIndex);
                         rebuildRows();
                     })
                     .bounds(width - MARGIN - REMOVE_WIDTH, y, REMOVE_WIDTH, ROW_HEIGHT)
