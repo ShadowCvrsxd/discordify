@@ -20,12 +20,8 @@ public abstract class ChatScreenMixin extends Screen {
         super(title);
     }
 
-    private static FavoritesStorage storage;
+    public static FavoritesStorage storage;
     private static Object storedChatField;
-
-    private static void setStorage(FavoritesStorage favoritesStorage) {
-        storage = favoritesStorage;
-    }
 
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {

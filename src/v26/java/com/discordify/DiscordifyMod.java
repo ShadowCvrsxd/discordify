@@ -13,6 +13,6 @@ public class DiscordifyMod implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> EmbedManager.INSTANCE.closeAll());
         Path storageFile = net.minecraft.client.Minecraft.getInstance().gameDirectory
                 .toPath().resolve("discordify/favorites.json");
-        ChatScreenMixin.setStorage(new FavoritesStorage(storageFile));
+        ChatScreenMixin.storage = new FavoritesStorage(storageFile);
     }
 }
