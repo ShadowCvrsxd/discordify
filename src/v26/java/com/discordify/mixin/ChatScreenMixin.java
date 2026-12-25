@@ -30,7 +30,7 @@ public abstract class ChatScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {
         if (storage == null) return;
-        storedChatField = resolveChatField(this);
+        storedChatField = resolveChatField((ChatScreen) this);
         int buttonWidth = 100;
         int buttonHeight = 20;
         Button favorites = Button.builder(
