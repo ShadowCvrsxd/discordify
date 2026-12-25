@@ -13,17 +13,23 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.nio.file.Path;
+
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin extends Screen {
     public ChatScreenMixin(Component title) {
         super(title);
     }
 
-    public static FavoritesStorage storage;
+    private static FavoritesStorage storage;
 
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {
-        if (storage == null) return;
+        if (storage == null) {
+            Path storageFile = Minecraft.getInstance().gameDirectory
+                    .toPath().resolve("discordify/favorites.json");
+            storage = new FavoritesStorage(storageFile);
+        }
         Object field = resolveChatField(this);
         int buttonWidth = 100;
         int buttonHeight = 20;
