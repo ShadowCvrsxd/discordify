@@ -28,7 +28,7 @@ public abstract class ChatScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {
         if (storage == null) return;
-        Object field = resolveChatField((ChatScreen) this);
+        Object field = resolveChatField(this);
         int buttonWidth = 100;
         int buttonHeight = 20;
         Button favorites = Button.builder(
@@ -44,7 +44,7 @@ public abstract class ChatScreenMixin extends Screen {
         addRenderableWidget(favorites);
     }
 
-    private static Object resolveChatField(ChatScreen screen) {
+    private static Object resolveChatField(Object screen) {
         String[] names = {"chatField", "input", "editBox", "messageInput", "chatInput"};
         for (String name : names) {
             try {
