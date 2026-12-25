@@ -67,6 +67,7 @@ if (project.gradle.ext.isV26) {
         exclude 'com/discordify/mixin/ChatLineMixin.java'
         exclude 'com/discordify/mixin/ChatComponentMixin.java'
         exclude 'com/discordify/chat/EmbedManager.java'
+        exclude 'com/discordify/favorites/FavoritesMenuScreen.java'
     }
     tasks.named('compileJava') { dependsOn 'copyMain26' }
     sourceSets.main.java.srcDirs = ['src/v26/java', filteredMain]

@@ -22,6 +22,15 @@ public abstract class ChatScreenMixin {
     @Shadow
     protected EditBox input;
 
+    @Shadow
+    public int width;
+
+    @Shadow
+    public int height;
+
+    @Shadow
+    protected <T extends net.minecraft.client.gui.components.Renderable & net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.narration.NarratableEntry> T addRenderableWidget(T);
+
     @Inject(method = "init", at = @At("TAIL"))
     private void addFavoritesButton(CallbackInfo ci) {
         int buttonX = this.width / 2 - 100;
