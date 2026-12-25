@@ -4,9 +4,8 @@ import com.discordify.favorites.FavoritesMenuScreen;
 import com.discordify.favorites.FavoritesStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.TextField;
+import net.minecraft.client.gui.components.TextField;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -15,12 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatScreen.class)
-public abstract class ChatScreenMixin extends Screen {
-    @Shadow private TextInputWidget chatInput;
-
-    protected ChatScreenMixin(Component title) {
-        super(title);
-    }
+public abstract class ChatScreenMixin {
+    @Shadow private TextField chatInput;
+    @Shadow private int width;
+    @Shadow private int height;
 
     private static FavoritesStorage storage;
 
@@ -41,8 +38,8 @@ public abstract class ChatScreenMixin extends Screen {
                         Minecraft.getInstance().setScreen(null);
                     }, storage));
                 })
-                .bounds(this.width - buttonWidth - 8, this.height - buttonHeight - 8, buttonWidth, buttonHeight)
+                .bounds(width - buttonWidth - 8, height - buttonHeight - 8, buttonWidth, buttonHeight)
                 .build();
-        this.addRenderableWidget(favorites);
+        addRenderableWidget(favorites);
     }
 }

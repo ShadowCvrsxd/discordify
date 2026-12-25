@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.TextField;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,19 +19,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * input field without an extra leading space.
  * <p>
  * MC 26.3 (Yarn mappings): chat input field is {@code chatInput}; closing uses
- * {@link Minecraft#getInstance()#setScreenAndShow}.
- * {@link ChatScreenMixin extends Screen} so {@code width}, {@code height},
- * and {@code addRenderableWidget} are inherited instead of {@code @Shadow}ed.
+ * {@link Minecraft#getInstance()#setScreenAndShow}. {@code width}, {@code height},
+ * and {@code addRenderableWidget} are {@code @Shadow}ed.
  */
 @Mixin(ChatScreen.class)
-public abstract class ChatScreenMixin extends Screen {
-    @Shadow private TextInputWidget chatInput;
+public abstract class ChatScreenMixin {
+    @Shadow private TextField chatInput;
+    @Shadow private int width;
+    @Shadow private int height;
 
     private static FavoritesStorage storage;
-
-    protected ChatScreenMixin(Component title) {
-        super(title);
-    }
 
     public static void setStorage(FavoritesStorage favoritesStorage) {
         storage = favoritesStorage;
@@ -51,8 +47,8 @@ public abstract class ChatScreenMixin extends Screen {
                         Minecraft.getInstance().setScreenAndShow(null);
                     }, storage));
                 })
-                .bounds(this.width - buttonWidth - 8, this.height - buttonHeight - 8, buttonWidth, buttonHeight)
+                .bounds(width - buttonWidth - 8, height - buttonHeight - 8, buttonWidth, buttonHeight)
                 .build();
-        this.addRenderableWidget(favorites);
+        addRenderableWidget(favorites);
     }
 }
