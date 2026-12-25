@@ -59,7 +59,7 @@ public class FavoritesMenuScreen extends Screen {
                     })
                     .bounds(MARGIN, y, buttonWidth, ROW_HEIGHT)
                     .build();
-            row.setTooltip(Tooltip.of(Component.literal(url)));
+            row.setTooltip(new Tooltip(Component.literal(url)));
             addRenderableWidget(row);
             buttons.add(row);
 
@@ -79,7 +79,7 @@ public class FavoritesMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY);
+        renderBackground(graphics, mouseX, mouseY, 0.0f);
         graphics.drawCenteredString(font, Component.literal("GIF Favorites"), width / 2, 12, 0xFFFFFF);
         if (storage.getAll().isEmpty()) {
             graphics.drawCenteredString(font, Component.literal("No favorites yet."), width / 2, height / 2, 0x808080);
