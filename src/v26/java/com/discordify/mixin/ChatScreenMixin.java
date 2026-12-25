@@ -29,7 +29,7 @@ public abstract class ChatScreenMixin {
     public int height;
 
     @Shadow
-    protected <T extends net.minecraft.client.gui.components.Renderable> T addRenderableWidget(T);
+    protected Object addRenderableWidget(Object widget);
 
     @Inject(method = "init", at = @At("TAIL"))
     private void addFavoritesButton(CallbackInfo ci) {
