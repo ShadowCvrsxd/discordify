@@ -88,13 +88,12 @@ if (project.gradle.ext.isV26) {
             ]
             classes.each { cls ->
                 def out = new ByteArrayOutputStream()
-                def res = project.exec {
-                    ignoreExitValue = true
-                    commandLine 'javap', '-p', '-cp', cp, cls
-                    standardOutput = out
-                    errorOutput = out
-                }
-                println "=== javap ${cls} (exit ${res.exitValue}) ==="
+                def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                // ponytail: Gradle 9 removed Project.exec; ProcessBuilder with ignoreExitValue semantics.
+                def proc = new ProcessBuilder(javap, '-p', '-cp', cp, cls).redirectErrorStream(true).start()
+                proc.inputStream.withCloseable { it.transferTo(out) }
+                def exit = proc.waitFor()
+                println "=== javap ${cls} (exit ${exit}) ==="
                 println out.toString()
             }
             sourceSets.main.compileClasspath.files.findAll { it.isFile() && it.name.endsWith('.jar') }.each { jar ->
