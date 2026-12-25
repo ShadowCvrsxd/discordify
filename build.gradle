@@ -73,6 +73,46 @@ if (project.gradle.ext.isV26) {
     sourceSets.main.java.srcDirs = ['src/v26/java', filteredMain]
     // both main resource files are fully overlaid by v26 - including both dirs duplicates them.
     sourceSets.main.resources.srcDirs = ['src/v26/resources']
+
+    // ponytail: temporary CI-only diagnostic; remove once 26.3 ChatScreenMixin/FavoritesMenuScreen are implemented.
+    tasks.register('dumpV26Api') {
+        doLast {
+            def cp = sourceSets.main.compileClasspath.asPath
+            def classes = [
+                'net.minecraft.client.gui.screens.ChatScreen',
+                'net.minecraft.client.gui.screens.Screen',
+                'net.minecraft.client.gui.components.Button',
+                'net.minecraft.client.gui.components.Button$Builder',
+                'net.minecraft.client.gui.Font',
+                'net.minecraft.client.gui.GuiGraphicsExtractor'
+            ]
+            classes.each { cls ->
+                def out = new ByteArrayOutputStream()
+                def res = exec {
+                    ignoreExitValue = true
+                    commandLine 'javap', '-p', '-cp', cp, cls
+                    standardOutput = out
+                    errorOutput = out
+                }
+                println "=== javap ${cls} (exit ${res.exitValue}) ==="
+                println out.toString()
+            }
+            sourceSets.main.compileClasspath.files.findAll { it.isFile() && it.name.endsWith('.jar') }.each { jar ->
+                def z = new java.util.zip.ZipFile(jar)
+                try {
+                    def names = z.entries().toList().findAll {
+                        it.name.startsWith('net/minecraft/client/gui/components/') && it.name.endsWith('.class')
+                    }.collect { it.name }.sort()
+                    if (names) {
+                        println "=== javap components in ${jar.name} ==="
+                        names.each { println it }
+                    }
+                } finally {
+                    z.close()
+                }
+            }
+        }
+    }
 }
 
 loom {
