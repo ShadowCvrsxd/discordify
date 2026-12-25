@@ -23,11 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * and {@code addRenderableWidget} are {@code @Shadow}ed.
  */
 @Mixin(ChatScreen.class)
-public abstract class ChatScreenMixin {
+public abstract class ChatScreenMixin extends Screen {
     @Shadow private EditBox input;
-    @Shadow private int width;
-    @Shadow private int height;
-    @Shadow public abstract boolean addRenderableWidget(Button button);
 
     private static FavoritesStorage storage;
 
