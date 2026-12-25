@@ -23,7 +23,7 @@ public abstract class ChatScreenMixin extends Screen {
     private static FavoritesStorage storage;
     private static Object storedChatField;
 
-    public static void setStorage(FavoritesStorage favoritesStorage) {
+    private static void setStorage(FavoritesStorage favoritesStorage) {
         storage = favoritesStorage;
     }
 
