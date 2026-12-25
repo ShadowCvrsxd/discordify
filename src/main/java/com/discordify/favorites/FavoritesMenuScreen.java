@@ -59,7 +59,7 @@ public class FavoritesMenuScreen extends Screen {
                     })
                     .bounds(MARGIN, y, buttonWidth, ROW_HEIGHT)
                     .build();
-            row.setTooltip(new Tooltip(Component.literal(url)));
+            row.setTooltip(Tooltip.create(Component.literal(url)));
             addRenderableWidget(row);
             buttons.add(row);
 
