@@ -122,8 +122,15 @@ public abstract class ChatComponentMixin {
 
     private static boolean interactiveChat() {
         Minecraft mc = Minecraft.getInstance();
-        String brand = mc == null ? null : mc.getServerBrand();
-        return brand != null && brand.toLowerCase().contains("interactive");
+        if (mc == null) return false;
+        try {
+            java.lang.reflect.Field field = Minecraft.class.getDeclaredField("serverBrand");
+            field.setAccessible(true);
+            String brand = (String) field.get(mc);
+            return brand != null && brand.toLowerCase().contains("interactive");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void captureNewest() {
