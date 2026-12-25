@@ -43,7 +43,7 @@ public abstract class ChatScreenMixin {
         Button favorites = Button.builder(
                 Component.literal("Favorites"),
                 b -> {
-                    Minecraft.getInstance().setScreen(new FavoritesMenuScreen(url -> {
+                    Minecraft.getInstance().setScreenAndShow(new FavoritesMenuScreen(url -> {
                         input.setValue(url);
                         Minecraft.getInstance().setScreenAndShow(null);
                     }, storage));
