@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -58,7 +59,7 @@ public class FavoritesMenuScreen extends Screen {
                     })
                     .bounds(MARGIN, y, buttonWidth, ROW_HEIGHT)
                     .build();
-            row.setTooltip(net.minecraft.network.chat.Component.literal(url));
+            row.setTooltip(Tooltip.of(Component.literal(url)));
             addRenderableWidget(row);
             buttons.add(row);
 
@@ -78,7 +79,7 @@ public class FavoritesMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
+        renderBackground(graphics, mouseX, mouseY);
         graphics.drawCenteredString(font, Component.literal("GIF Favorites"), width / 2, 12, 0xFFFFFF);
         if (storage.getAll().isEmpty()) {
             graphics.drawCenteredString(font, Component.literal("No favorites yet."), width / 2, height / 2, 0x808080);
