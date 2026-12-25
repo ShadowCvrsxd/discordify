@@ -4,7 +4,7 @@ import com.discordify.favorites.FavoritesMenuScreen;
 import com.discordify.favorites.FavoritesStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
-    @Shadow private TextFieldWidget chatField;
+    @Shadow private EditBox chatField;
     @Shadow private int width;
     @Shadow private int height;
     @Shadow public abstract boolean addRenderableWidget(Button button);
