@@ -28,8 +28,8 @@ public abstract class ChatScreenMixin {
     @Shadow private boolean chatOpen;
     @Shadow private int width;
     @Shadow private int height;
-    @Shadow private void addRenderableWidget(RenderableWidget widget) { }
-    @Shadow private void setScreen(Screen screen) { }
+    @Shadow private void addRenderableWidget(RenderableWidget widget);
+    @Shadow private void setScreen(Screen screen);
 
     private static FavoritesStorage storage;
 

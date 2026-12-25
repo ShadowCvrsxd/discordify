@@ -5,6 +5,7 @@ import com.discordify.favorites.FavoritesStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.RenderableWidget;
+import net.minecraft.client.gui.components.TextInputWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -27,8 +28,8 @@ public abstract class ChatScreenMixin {
     @Shadow private TextInputWidget chatInput;
     @Shadow private int width;
     @Shadow private int height;
-    @Shadow private void addRenderableWidget(RenderableWidget widget) { }
-    @Shadow private void setScreenAndShow(Screen screen) { }
+    @Shadow private void addRenderableWidget(RenderableWidget widget);
+    @Shadow private void setScreenAndShow(Screen screen);
 
     private static FavoritesStorage storage;
 
