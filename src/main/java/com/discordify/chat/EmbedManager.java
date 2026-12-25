@@ -47,6 +47,18 @@ public final class EmbedManager {
     // resume HUD rendering so newly posted GIFs still show while chat stays unfocused.
     static final long CHAT_CLOSE_HIDE_MS = 1500L;
 
+    // ponytail: server-side Interactive Chat plugin already embeds GIFs itself; don't hide the
+    // source URL or double-embed when the server handles it.
+    private boolean interactiveChat;
+
+    public void setInteractiveChat(boolean value) {
+        this.interactiveChat = value;
+    }
+
+    public boolean isInteractiveChat() {
+        return this.interactiveChat;
+    }
+
     private record Draw(GifPlayer player, int addedTime, int x, int y, int w, int h) {}
 
     private record Pending(int addedTime, GifPlayer player, int lineLocalX, int availWScreen, int reserve,
@@ -133,7 +145,8 @@ public final class EmbedManager {
                                         match.kind(), match.originalUrl(), prefix, urlWidth);
                                 activeEmbeds.put(id, embed);
                                 if (match.kind() == ResourceKind.PAGE
-                                        && ResourceDetector.klipySlug(match.originalUrl()) != null) {
+                                        && ResourceDetector.klipySlug(match.originalUrl()) != null
+                                        && !this.interactiveChat) {
                                     queueHide(addedTime, match.originalUrl());
                                     embed.hideQueued = true;
                                 }
@@ -489,7 +502,7 @@ public final class EmbedManager {
                 if (p.reserve() == 0) continue;
                 pendingDraws.add(new Draw(p.player(), p.addedTime(), gifX, gifY, gifW, gifH));
                 Embed target = p.embed();
-                if (!target.hideQueued) {
+                if (!target.hideQueued && !this.interactiveChat) {
                     queueHide(target.addedTime, target.originalUrl);
                     target.hideQueued = true;
                 }

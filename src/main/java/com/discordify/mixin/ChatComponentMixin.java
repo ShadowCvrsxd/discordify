@@ -112,13 +112,21 @@ public abstract class ChatComponentMixin {
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;)V", at = @At("RETURN"))
     private void onAddMessage(Component message, CallbackInfo ci) {
+        EmbedManager.INSTANCE.setInteractiveChat(interactiveChat());
         captureNewest();
     }
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("RETURN"))
     private void onAddSignedMessage(Component message, MessageSignature signature,
                                     GuiMessageTag tag, CallbackInfo ci) {
+        EmbedManager.INSTANCE.setInteractiveChat(interactiveChat());
         captureNewest();
+    }
+
+    private static boolean interactiveChat() {
+        Minecraft mc = Minecraft.getInstance();
+        String brand = mc == null ? null : mc.getServerBrand();
+        return brand != null && brand.toLowerCase().contains("interactive");
     }
 
     private void captureNewest() {
